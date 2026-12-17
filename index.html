@@ -665,6 +665,41 @@ function imgToTexture(img){
   animate();
 })();
 </script>
+
+<div class="gmodal" id="greetModal" role="dialog" aria-label="Приветствие от Кати">
+  <div class="gbox">
+    <button class="gclose" id="greetClose" aria-label="Закрыть">✕</button>
+    <video id="greetVideo" src="img/mascot-greeting.mp4" muted playsinline preload="auto"></video>
+    <div class="gsound" id="greetNote">Катя приветствует тебя</div>
+  </div>
+</div>
+<style>
+  .gmodal{position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center;
+    background:rgba(6,8,11,.82); backdrop-filter:blur(4px); padding:16px;}
+  .gmodal.show{display:flex;}
+  .gbox{position:relative; width:min(430px,92vw); border:1px solid var(--gold); border-radius:16px; overflow:hidden;
+    background:#0e1116; box-shadow:0 24px 70px rgba(0,0,0,.7);}
+  .gbox video{width:100%; height:auto; display:block;}
+  .gclose{position:absolute; top:10px; right:10px; z-index:2; width:36px; height:36px; border-radius:50%;
+    border:1px solid var(--gold); background:rgba(14,17,22,.8); color:var(--gold); font-size:16px; cursor:pointer;}
+  .gclose:hover{background:var(--gold); color:#111;}
+  .gsound{position:absolute; left:0; right:0; bottom:0; padding:8px; text-align:center; font-size:.75rem;
+    color:var(--muted); letter-spacing:.08em; text-transform:uppercase; pointer-events:none;}
+</style>
+<script>
+(function(){
+  var seen=false;
+  try{ seen=localStorage.getItem('svmKatyaGreet')==='1'; }catch(e){}
+  if(seen) return;
+  var m=document.getElementById('greetModal'), v=document.getElementById('greetVideo');
+  function close(){ try{ v.pause(); }catch(e){} m.classList.remove('show'); try{ localStorage.setItem('svmKatyaGreet','1'); }catch(e){} }
+  function open(){ m.classList.add('show'); var p=v.play(); if(p&&p.catch){ p.catch(function(){}); } }
+  v.addEventListener('ended', close);
+  document.getElementById('greetClose').onclick=close;
+  m.addEventListener('click', function(e){ if(e.target===m) close(); });
+  setTimeout(open, 700);
+})();
+</script>
 </body>
 </html>
 
