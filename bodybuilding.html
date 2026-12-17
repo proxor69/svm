@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="logo-svm.jpg">
+<title>Бодибилдинг — история, люди, философия — СВМ</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+
+  h1{font-size:clamp(1.6rem,3.4vw,2.4rem);margin:28px 0 6px;font-weight:900;text-transform:uppercase;letter-spacing:.01em;}
+  .lead{color:var(--steel);max-width:820px;margin:0 0 22px;font-size:1.02rem;}
+  .note{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.92rem;color:#fff;margin:0 0 26px;}
+  .note b{color:var(--gold);}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px;}
+  .toc a{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:.85rem;font-weight:600;color:var(--steel);}
+  .toc a:hover{border-color:var(--gold);color:var(--gold);}
+
+  article.main{max-width:860px;margin:0 auto;}
+  article.main h2{font-size:1.5rem;margin:40px 0 10px;line-height:1.2;border-left:3px solid var(--gold);padding-left:14px;}
+  article.main h2 .num{color:var(--gold);font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;margin-right:10px;font-variant-numeric:tabular-nums;}
+  article.main h3{font-size:1.08rem;margin:24px 0 8px;color:#fff;}
+  article.main p{margin:0 0 14px;color:var(--ink);}
+  article.main p.muted{color:var(--steel);}
+  article.main ul,article.main ol{margin:0 0 16px;padding-left:22px;color:var(--ink);}
+  article.main li{margin-bottom:6px;}
+  article.main b{color:#fff;}
+  article.main blockquote{margin:22px 0;padding:18px 22px;border-left:4px solid var(--gold);background:var(--panel);border-radius:0 12px 12px 0;font-size:1.05rem;font-style:italic;color:#fff;}
+  article.main blockquote .who{display:block;margin-top:8px;font-style:normal;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:700;}
+
+  .era{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:18px 0;}
+  .era .when{font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);}
+  .era h3{margin:2px 0 8px;}
+  .era p:last-child{margin-bottom:0;}
+
+  .cardgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:18px 0;}
+  .pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .pcard .nm{font-weight:900;font-size:1.02rem;color:#fff;}
+  .pcard .yrs{font-size:.76rem;color:var(--gold);font-weight:700;letter-spacing:.06em;}
+  .pcard p{margin:6px 0 0;font-size:.9rem;color:var(--steel);}
+
+  .myth{display:grid;gap:10px;margin:16px 0;}
+  .m{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.92rem;}
+  .m .bad{color:#e88;}
+  .m .good{color:#9fd58c;}
+  @media(max-width:640px){.m{grid-template-columns:1fr}}
+
+  .principle{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line);}
+  .principle:last-child{border-bottom:none;}
+  .principle .pn{font-size:1.5rem;font-weight:900;color:var(--gold);line-height:1.1;font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;}
+  .principle .pt{font-weight:800;color:#fff;margin-bottom:2px;}
+  .principle .pd{color:var(--steel);font-size:.93rem;}
+
+  .warn{background:rgba(200,80,80,.08);border:1px solid rgba(200,80,80,.45);border-left:4px solid #c85a5a;border-radius:10px;padding:14px 18px;font-size:.92rem;margin:18px 0;}
+  .warn b{color:#e89;}
+
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+  @media (max-width:640px){ nav{margin-left:0;width:100%} article.main h2{font-size:1.3rem;} }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="test-sport.html">Тест</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="sy11.html">Рейтинг</a>
+      <a href="geroi.html">Герои</a>
+      <a href="legends.html">Зал Легенд</a>
+      <a href="hockey.html">Хоккей</a>
+      <a href="grip.html">Сила хвата</a>
+      <a href="food.html">Питание</a>
+      <a href="bodybuilding.html" class="now">Бодибилдинг</a>
+      <a href="results.html">Результаты</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Бодибилдинг: не выставка, а дисциплина</h1>
+  <p class="lead">«Это же просто шоу и тупое качание мышц» — так говорят те, кто никогда не стоял на месте 90 минут в зале. На самом деле бодибилдинг — это многовековая история о том, как человек изучает собственное тело, и жёсткая школа воли. Ниже — история от античных атлетов до наших дней, люди, мифы и принципы, на которых всё держится.</p>
+
+  <div class="note"><b>Позиция СВМ:</b> мы уважаем бодибилдинг как дисциплину и культ силы, но честно говорим о его обратной стороне — допинге, культе «объёма любой ценой» и цене здоровья. Мы неапологизируем препараты и не даём инструкций по их применению.</div>
+
+  <div class="toc">
+    <a href="#what">Что такое бодибилдинг</a>
+    <a href="#ancient">Античность</a>
+    <a href="#strongmen">Силачи XIX века</a>
+    <a href="#golden">Золотая эра</a>
+    <a href="#olympia">Эра Olympia</a>
+    <a href="#modern">Современность</a>
+    <a href="#people">Люди</a>
+    <a href="#myths">Мифы</a>
+    <a href="#principles">Принципы</a>
+    <a href="#faq">Вопросы</a>
+  </div>
+
+  <article class="main">
+
+    <h2 id="what"><span class="num">01</span>Что такое бодибилдинг на самом деле</h2>
+    <p>Бодибилдинг (от англ. <i>bodybuilding</i> — «строительство тела») — это процесс развития скелетной мускулатуры с помощью прогрессирующей силовой тренировки, питания и восстановления. Цель не «быть сильным вообще», а целенаправленно менять тело: увеличивать мышцы — гипертрофию — и снижать жировую массу.</p>
+    <p class="muted">Важная разница: <b>силовой спорт</b> (пауэрлифтинг, тяжёлая атлетика, гиревый спорт) оценивает, какой вес ты поднимаешь. <b>Бодибилдинг</b> оценивает, как тело выглядит: объём, симметрия, пропорции, сухость, рельеф. Поэтому это и «спорт», и «эстетика» одновременно.</p>
+    <p>Тренировка здесь — только треть дела. Остальное — питание, сон, дисциплина, годы повторений. Именно поэтому говорить о «тупом качании» смешно: чтобы «качать» осмысленно, нужно понимать анатомию, физиологию, биохимию и уметь не сдаться на десятый год.</p>
+
+    <h2 id="ancient"><span class="num">02</span>Античность: культ тела</h2>
+    <p>Культ сильного тела не начался в XX веке. В Древней Греции физическая красота и сила были частью идеала человека. Гимнасий — место, где свободные граждане тренировались обнажёнными (от греч. <i>gymnos</i> — «нагой»), — был центром общественной жизни.</p>
+    <div class="era">
+      <div class="when">VI век до н.э.</div>
+      <h3>Милон Кротонский</h3>
+      <p>Легендарный борец, многократный победитель Олимпийских и Пифийских игр. По преданию, он ежедневно поднимал на плечи молодого быка — и делал это, пока бык рос. Это первый известный пример <b>принципа прогрессивной нагрузки</b> — сути любого бодибилдинга.</p>
+    </div>
+    <p>В греческой и римской культуре атлеты были эталоном: скульптуры Мирона и Поликлета (например, «Дорифор») показывают идеальные пропорции человеческого тела. Римские императоры и полководцы старались выглядеть под стать — тело было показателем статуса и воли.</p>
+
+    <h2 id="strongmen"><span class="num">03</span>Силачи XIX века: от цирка к «своему делу»</h2>
+    <p>В XIX веке силовые шоу стали массовым зрелищем. Силачи ездили с цирками и ярмарками, поднимали лошадей и ядра и производили впечатление — но это было именно шоу, ближе к цирку, чем к спорту.</p>
+    <div class="era">
+      <div class="when">Германия, XIX век</div>
+      <h3>Евгений Сандов — отец бодибилдинга</h3>
+      <p>Немецкий атлет Фридрих Вильгельм Мюллер, известный как <b>Евгений Сандов</b>, в 1890-е годы сделал то, чего до него не делал никто: начал не просто показывать силу, а <b>позировать</b> — демонстрировать гармонично развитое тело и рассказывать, как его получить. В 1901 году он провёл в Лондоне первый конкурс красоты телосложения среди мужчин. Он издавал книги и журналы, продавал тренажёры — по сути, создал индустрию. В честь него на главной награде конкурса «Мистер Олимпия» изображена фигура Санди.</p>
+    </div>
+    <p class="muted">Ещё одна важная фигура — <b>Луис Сир</b> (Louis Cyr), канадский силач конца XIX — начала XX века, чьё имя стало синонимом абсолютной силы; и <b>Георг Хаккеншмидт</b> — борец и силач, один из первых, кто защищал именно «развитое тело». Они доказали: тело можно целенаправленно строить.</p>
+
+    <h2 id="golden"><span class="num">04</span>Золотая эра: 1940–1970-е</h2>
+    <p>Настоящий бодибилдинг родился в середине XX века, когда появились конкурсы, журналы и первые «звёзды».</p>
+    <div class="era">
+      <div class="when">1946</div>
+      <h3>Джо Уайдер и IFBB</h3>
+      <p>Джо Уайдер вместе с братом Беном основал <b>IFBB</b> (Международную федерацию бодибилдинга и фитнеса). Джо стал главным пропагандистом и «отцом» современного бодибилдинга: его журналы, конкурсы и «Про-карты» выстроили всю индустрию. В 1965 году он организовал первый конкурс <b>«Мистер Олимпия»</b> — главную награду в мужском бодибилдинге.</p>
+    </div>
+    <div class="era">
+      <div class="when">1947–1960-е</div>
+      <h3>Первые легенды</h3>
+      <p>Стив Ривз (первый «Мистер Америка», одна из первых суперзвёзд бодибилдинга), <b>Ларри Скотт</b> — первый «Мистер Олимпия» (1965–66), <b>Серхио Олива</b> — кубинский гигант, трёхкратный Мистер Олимпия (1967–69), феноменальный <b>Билл Перл</b>, <b>Фрэнк Зейн</b> с его «хирургической» точностью пропорций. Именно тогда появилась эстетика: не просто масса, а линии, вакуум, баланс.</p>
+    </div>
+    <div class="era">
+      <div class="when">1970–1980-е</div>
+      <h3>Золотой век. Арнольд</h3>
+      <p>В 1970-е бодибилдинг переживает расцвет. На сцену выходит <b>Арнольд Шварценеггер</b> — семикратный «Мистер Олимпия» (1970–75, 1980). Его харизма, фильм «Качая железо» (1977) и «Терминатор» сделали бодибилдинг частью поп-культуры. Тогда же зажглись Лу Ферриньо, Майк Менцер, Том Платц, Фрэнк Зейн, а позже — Ли Хейни.</p>
+    </div>
+
+    <h2 id="olympia"><span class="num">05</span>Эра Olympia: 1980–2000-е</h2>
+    <div class="era">
+      <div class="when">1984–1991</div>
+      <h3>Ли Хейни — 8 побед</h3>
+      <p>Ли Хейни выиграл «Мистер Олимпия» восемь раз подряд — рекорд, который до сих пор никто не побил. Его эпоха — пик «эстетического» бодибилдинга: огромные мышцы, но при этом идеальные пропорции и непроницаемое спокойствие на сцене.</p>
+    </div>
+    <div class="era">
+      <div class="when">1990–2005</div>
+      <h3>Массовая эра и появление «монстров»</h3>
+      <p>В 1990-е бодибилдинг пошёл в сторону гигантизма: Дориан Йейтс (шестикратный Мистер Олимпия, 1992–97) принёс «эру массы» — очень плотные, тяжёлые мышцы. За ним — <b>Ронни Колман</b>, восьмикратный победитель (1998–2005), один из самых тяжёлых чемпионов в истории. Сцена стала меньше, а фигуры — крупнее и «страшнее». Параллельно доктора и спортсмены всё чаще говорили о цене такого объёма и о допинге.</p>
+    </div>
+    <div class="era">
+      <div class="when">2006</div>
+      <h3>Джей Катлер и новое поколение</h3>
+      <p>Джей Катлер (четырёхкратный Мистер Олимпия, 2006–09, 2010) вернул разговор об эстетике. Появились Фил Хит (семь раз подряд, 2011–2017), Кай Грин, Шон Роден, Декстер Джексон. В этот период федерация вводит всё больше категорий: «212», «классик-физик», «менз физик» — вернулась мода на более стройные и спортивные фигуры.</p>
+    </div>
+
+    <h2 id="modern"><span class="num">06</span>Современность: 2020-е</h2>
+    <p>Сегодня бодибилдинг — это целая экосистема: от классического мужского билдинга до женских категорий и фитнес-модели.</p>
+    <ul>
+      <li><b>Маммуд «Маммуд»</b> и другие новые звёзды 2020-х, а также <b>Дерек Лансфорд</b> — двукратный Мистер Олимпия (2023, 2025); в 2025 году он победил в «Men’s Open».</li>
+      <li>Категория <b>Classic Physique</b> вернула эстетику 1970-х: в 2025-м победил <b>Рамон Роша Кейрос</b>.</li>
+      <li>Женский бодибилдинг — отдельная крупная история: <b>Мисс Олимпия</b> и категории Figure, Fitness, Bikini, Wellness, Women’s Physique. В 2025-м Мисс Олимпия — <b>Андреа Шоу</b>.</li>
+      <li>Растёт натуральный (без препаратов) бодибилдинг и фитнес-культура «для здоровья».</li>
+    </ul>
+    <p class="muted">Индустрия давно не только про сцену: это спортзалы, фитнес-приложения, соцсети, спортивное питание, спортивная медицина. Но именно сцена задаёт тренды, которым потом следует весь мир.</p>
+
+    <h2 id="people"><span class="num">07</span>Люди, которые построили эпоху</h2>
+    <div class="cardgrid">
+      <div class="pcard"><div class="nm">Евгений Сандов</div><div class="yrs">1867–1925</div><p>«Отец бодибилдинга». Первый, кто превратил демонстрацию тела в спорт и индустрию.</p></div>
+      <div class="pcard"><div class="nm">Джо Уайдер</div><div class="yrs">1920–2013</div><p>Основатель IFBB и «Мистер Олимпия». Человек, создавший правила игры.</p></div>
+      <div class="pcard"><div class="nm">Серхио Олива</div><div class="yrs">1941–2012</div><p>«Кубинский Миф». Трёхкратный Мистер Олимпия, символ мощи 1960-х.</p></div>
+      <div class="pcard"><div class="nm">Арнольд Шварценеггер</div><div class="yrs">р. 1947</div><p>Семь титулов Мистер Олимпия. Сделал бодибилдинг глобальной культурой.</p></div>
+      <div class="pcard"><div class="nm">Ли Хейни</div><div class="yrs">р. 1959</div><p>Восемь побед подряд (1984–1991) — рекорд, не побитый до сих пор.</p></div>
+      <div class="pcard"><div class="nm">Ронни Колман</div><div class="yrs">р. 1964</div><p>Восьмикратный Мистер Олимпия (1998–2005). Символ «эры массы».</p></div>
+      <div class="pcard"><div class="nm">Ронни и другие</div><div class="yrs">XXI век</div><p>Фил Хит (7 побед), Джей Катлер (4), Дерек Лансфорд — новые чемпионы.</p></div>
+    </div>
+
+    <h2 id="myths"><span class="num">08</span>Мифы, которые пора разобрать</h2>
+    <p>Большая часть недоверия к бодибилдингу — из-за мифов. Вот главные.</p>
+    <div class="myth">
+      <div class="m"><div class="bad"><b>Миф:</b> «Бодибилдинг — это только про стероиды».</div><div class="good"><b>Правда:</b> профессионалы действительно часто используют допинг, и это проблема спорта. Но любитель, который тренируется для себя, строит тело без препаратов — и получает реальный результат.</div></div>
+      <div class="m"><div class="bad"><b>Миф:</b> «Качаться — значит быть тупым».</div><div class="good"><b>Правда:</b> это требует знаний анатомии, питания и планирования, а главное — терпения на годы. Это не «тупое», а самое дисциплинированное хобби.</div></div>
+      <div class="m"><div class="bad"><b>Миф:</b> «Мышцы = здоровье».</div><div class="good"><b>Правда:</b> мышцы — следствие тренировок, а не гарантия здоровья. Здоровье — это сон, питание, разумные нагрузки и отсутствие допинга.</div></div>
+      <div class="m"><div class="bad"><b>Миф:</b> «Бодибилдинг — только для мужчин».</div><div class="good"><b>Правда:</b> женский бодибилдинг существует почти столько же, а сегодня это полноценные категории на Olympia.</div></div>
+      <div class="m"><div class="bad"><b>Миф:</b> «Тело можно накачать за месяц».</div><div class="good"><b>Правда:</b> заметные изменения — это месяцы и годы. «Через месяц я качок» — это мем, а не программа.</div></div>
+    </div>
+
+    <h2 id="principles"><span class="num">09</span>Принципы, на которых всё держится</h2>
+    <p>Если убрать сцену, журналы и чемпионов, от бодибилдинга остаются простые принципы. Они же — основа СВМ.</p>
+    <div class="principle"><div class="pn">01</div><div><div class="pt">Прогрессия</div><div class="pd">Мышцы растут только тогда, когда нагрузка растёт: больше вес, больше повторений, лучше техника. Без прогрессии нет результата.</div></div></div>
+    <div class="principle"><div class="pn">02</div><div><div class="pt">Восстановление</div><div class="pd">Тренировка — это стимул, а рост происходит во сне и в покое. Без восстановления труд превращается в разрушение.</div></div></div>
+    <div class="principle"><div class="pn">03</div><div><div class="pt">Питание</div><div class="pd">Белок, калории, вода — топливо. Тело — это то, что ты ешь, а не только то, что ты поднимаешь.</div></div></div>
+    <div class="principle"><div class="pn">04</div><div><div class="pt">Техника важнее веса</div><div class="pd">Правильное движение работает на мышцу и не калечит суставы. Вес — не самоцель.</div></div></div>
+    <div class="principle"><div class="pn">05</div><div><div class="pt">Постоянство</div><div class="pd">Год регулярных тренировок даёт больше, чем три месяца героизма и десять месяцев забвения.</div></div></div>
+    <div class="principle"><div class="pn">06</div><div><div class="pt">Честность с собой</div><div class="pd">Сравнивай себя только с собой вчерашним. И не верь обещаниям «быстрого результата».</div></div></div>
+    <p class="muted">Подробнее о питании — в разделе <a href="food.html">«Питание»</a>, о нормативах — в <a href="normativy.html">«Нормативах»</a>. А проверить свой уровень можно <a href="test-sport.html">тестом</a>.</p>
+
+    <h2 id="faq"><span class="num">10</span>Коротко о главном</h2>
+    <p><b>Бодибилдинг — это спорт?</b> Да. Есть федерации, правила, соревнования, судейство, антидопинговый контроль.</p>
+    <p><b>Это безопасно?</b> Разумные любительские тренировки — да. Опасность начинается там, где начинаются запрещённые препараты и погоня за объёмом любой ценой.</p>
+    <p><b>С чего начать?</b> С регулярности: 2–3 тренировки в неделю, базовые движения, сон и еда. Всё остальное — детали.</p>
+    <p><b>Что почитать дальше?</b> Историю можно изучить в музеях «Зал Легенд» на сайте и в книгах о золотой эре; а практику — в разделах «Сила хвата», «Питание» и «Нормативы».</p>
+
+    <blockquote>Сила — это не то, что ты показываешь. Это то, что ты делаешь, когда никто не смотрит.<span class="who">Принцип СВМ</span></blockquote>
+
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · © 2026 proxor69.<br>
+    Материал носит образовательный характер и не заменяет консультацию врача или тренера.</div>
+</footer>
+
+</body>
+</html>
