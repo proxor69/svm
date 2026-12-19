@@ -1,0 +1,474 @@
+(function () {
+  if (window.__katyaChatLoaded) return;
+  window.__katyaChatLoaded = true;
+
+  var KB = window.KATYA_KB || [];
+
+  /* ---------- Стили ---------- */
+  var css = [
+    '.kt-fab{position:fixed; right:20px; bottom:20px; z-index:118; width:64px; height:64px; border-radius:50%;',
+    'padding:0; border:2px solid #f2c832; background:#161a21; cursor:pointer; overflow:hidden;',
+    'box-shadow:0 10px 30px rgba(0,0,0,.55), 0 0 0 4px rgba(242,200,50,.12); transition:transform .15s ease, box-shadow .15s ease;}',
+    '.kt-fab:hover{transform:translateY(-2px) scale(1.04); box-shadow:0 14px 34px rgba(0,0,0,.6), 0 0 0 5px rgba(242,200,50,.2);}',
+    '.kt-fab:focus-visible{outline:2px solid #f2c832; outline-offset:3px;}',
+    '.kt-fab img{width:100%; height:100%; object-fit:cover; display:block;}',
+    '.kt-fab .kt-dot{position:absolute; right:4px; bottom:4px; width:13px; height:13px; border-radius:50%;',
+    'background:#3ddc84; border:2px solid #12151b;}',
+    '.kt-fab .kt-lbl{position:absolute; left:50%; bottom:3px; transform:translateX(-50%); font:800 8px/1 system-ui,sans-serif;',
+    'letter-spacing:.14em; text-transform:uppercase; color:#f2c832; background:rgba(14,17,22,.82); padding:2px 5px; border-radius:4px; white-space:nowrap;}',
+    '.kt-panel{position:fixed; right:20px; bottom:96px; z-index:119; width:360px; height:520px; max-height:calc(100vh - 120px);',
+    'display:flex; flex-direction:column; background:#12151b; border:1px solid #3a3524; border-radius:18px; overflow:hidden;',
+    'box-shadow:0 24px 60px rgba(0,0,0,.65); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:#e8eaee;',
+    'opacity:0; visibility:hidden; transform:translateY(12px) scale(.98); transform-origin:bottom right; transition:opacity .18s ease, transform .18s ease, visibility .18s;}',
+    '.kt-panel.kt-open{opacity:1; visibility:visible; transform:none;}',
+    '.kt-head{display:flex; align-items:center; gap:10px; padding:12px 12px 12px 14px; background:#161a21; border-bottom:1px solid #2a2f38;}',
+    '.kt-head img{width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #f2c832;}',
+    '.kt-head b{display:block; font-size:.98rem; letter-spacing:.02em; color:#fff;}',
+    '.kt-head span{display:block; font-size:.7rem; color:#8b93a0; margin-top:1px;}',
+    '.kt-close{margin-left:auto; width:32px; height:32px; border-radius:50%; border:1px solid #f2c832; background:transparent;',
+    'color:#f2c832; font-size:14px; cursor:pointer; flex:0 0 auto;}',
+    '.kt-close:hover{background:#f2c832; color:#111;}',
+    '.kt-msgs{flex:1 1 auto; overflow-y:auto; padding:14px 12px 8px; display:flex; flex-direction:column; gap:10px; background:#0f1217;}',
+    '.kt-row{display:flex; gap:8px; align-items:flex-end; max-width:100%;}',
+    '.kt-row.user{justify-content:flex-end;}',
+    '.kt-ava{width:28px; height:28px; border-radius:50%; object-fit:cover; flex:0 0 auto; border:1px solid #f2c832;}',
+    '.kt-b{max-width:82%; padding:9px 12px; border-radius:14px 14px 14px 4px; background:#1d222b; font-size:.88rem; line-height:1.45;',
+    'color:#e8eaee; white-space:pre-wrap; word-wrap:break-word;}',
+    '.kt-b .kt-src{display:block; font-size:.68rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#f2c832; margin-bottom:4px;}',
+    '.kt-row.user .kt-b{background:#f2c832; color:#14161a; border-radius:14px 14px 4px 14px; font-weight:600;}',
+    '.kt-links{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}',
+    '.kt-links a{display:inline-block; padding:5px 9px; border:1px solid #f2c832; border-radius:8px; color:#f2c832; font-size:.76rem;',
+    'font-weight:700; text-decoration:none; background:rgba(242,200,50,.07);}',
+    '.kt-links a:hover{background:#f2c832; color:#111;}',
+    '.kt-typing{font-size:.8rem; color:#8b93a0; padding:2px 4px;}',
+    '.kt-chips{display:flex; gap:6px; padding:8px 12px 4px; overflow-x:auto; background:#0f1217; scrollbar-width:none;}',
+    '.kt-chips::-webkit-scrollbar{display:none;}',
+    '.kt-chip{flex:0 0 auto; padding:6px 10px; border-radius:999px; border:1px solid #2a2f38; background:#161a21; color:#c9d1de;',
+    'font-size:.76rem; cursor:pointer; white-space:nowrap;}',
+    '.kt-chip:hover{border-color:#f2c832; color:#f2c832;}',
+    '.kt-form{display:flex; gap:8px; padding:10px 12px 12px; background:#12151b; border-top:1px solid #2a2f38;}',
+    '.kt-in{flex:1 1 auto; min-width:0; background:#0f1217; border:1px solid #2a2f38; border-radius:10px; padding:10px 12px;',
+    'color:#e8eaee; font-size:.88rem; outline:none;}',
+    '.kt-in:focus{border-color:#f2c832;}',
+    '.kt-in::placeholder{color:#6e7682;}',
+    '.kt-send{flex:0 0 auto; width:42px; height:42px; border-radius:10px; border:none; background:#f2c832; color:#111;',
+    'font-size:16px; font-weight:800; cursor:pointer;}',
+    '.kt-send:hover{filter:brightness(1.06);}',
+    '.kt-send:disabled{opacity:.5; cursor:default;}',
+    '@media (max-width:480px){ .kt-fab{right:12px; bottom:12px; width:58px; height:58px;}',
+    '  .kt-panel{right:10px; left:10px; bottom:80px; width:auto; height:66vh; max-height:calc(100vh - 100px);} }'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.id = 'ktStyle';
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- DOM ---------- */
+  var fab = document.createElement('button');
+  fab.className = 'kt-fab';
+  fab.id = 'ktFab';
+  fab.type = 'button';
+  fab.setAttribute('aria-label', 'Открыть чат с Катей — консультантом сайта');
+  fab.title = 'Спросить Катю';
+  fab.innerHTML = '<img src="img/mascot-girl.jpg" alt="Катя"><span class="kt-dot"></span><span class="kt-lbl">Катя</span>';
+
+  var panel = document.createElement('div');
+  panel.className = 'kt-panel';
+  panel.id = 'ktPanel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Чат с Катей — консультантом СВМ');
+  panel.innerHTML =
+    '<div class="kt-head">' +
+      '<img src="img/mascot-girl.jpg" alt="Катя">' +
+      '<div><b>Катя</b><span id="ktStatus">консультант СВМ · отвечаю по материалам сайта</span></div>' +
+      '<button class="kt-close" id="ktClose" type="button" aria-label="Закрыть чат">✕</button>' +
+    '</div>' +
+    '<div class="kt-msgs" id="ktMsgs" aria-live="polite"></div>' +
+    '<div class="kt-chips" id="ktChips"></div>' +
+    '<form class="kt-form" id="ktForm">' +
+      '<input class="kt-in" id="ktIn" type="text" placeholder="Спроси меня о силе, тесте, питании…" autocomplete="off" aria-label="Ваш вопрос Кате">' +
+      '<button class="kt-send" id="ktSend" type="submit" aria-label="Отправить">➤</button>' +
+    '</form>';
+  document.body.appendChild(fab);
+  document.body.appendChild(panel);
+
+  var msgsEl = panel.querySelector('#ktMsgs');
+  var chipsEl = panel.querySelector('#ktChips');
+  var form = panel.querySelector('#ktForm');
+  var input = panel.querySelector('#ktIn');
+  var sendBtn = panel.querySelector('#ktSend');
+  var statusEl = panel.querySelector('#ktStatus');
+  var closeBtn = panel.querySelector('#ktClose');
+
+  /* ---------- Память чата ---------- */
+  var history = [];
+  try {
+    var saved = JSON.parse(localStorage.getItem('ktHistory') || '[]');
+    if (Array.isArray(saved)) history = saved.slice(-16);
+  } catch (e) {}
+  function saveHistory() {
+    try { localStorage.setItem('ktHistory', JSON.stringify(history.slice(-16))); } catch (e) {}
+  }
+
+  /* ---------- База знаний и поиск ---------- */
+  var STOP = {};
+  ('и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда даже ну вдруг ли если уже или ни быть был него до вас нибудь опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без будто чего раз тоже себе под будет ж тогда кто этот того потому этого какой совсем ним здесь этом один почти мой тем чтобы нее сейчас были куда зачем всех никогда можно при наконец два об другой хоть после над больше тот через эти нас про всего них какая много разве три эту моя впрочем хорошо свою этой перед иногда лучше чуть том нельзя такой им более всегда конечно всю между это расскажи скажи подскажи покажи найди хочу узнать пожалуйста значит нужно можно какое каких какую твой твоя твои у тебя у меня').split(' ').forEach(function (w) { STOP[w] = 1; });
+
+  function tokenize(s) {
+    return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  }
+  var ENDINGS = ['иями', 'ями', 'ами', 'ого', 'его', 'ому', 'ему', 'ыми', 'ими', 'ения', 'ение', 'ания', 'ания', 'ать', 'ять', 'ить', 'еть', 'ов', 'ев', 'ей', 'ой', 'ый', 'ий', 'ая', 'яя', 'ое', 'ее', 'ые', 'ие', 'ую', 'юю', 'ом', 'ем', 'ам', 'ям', 'ах', 'ях', 'ы', 'и', 'а', 'я', 'о', 'е', 'у', 'ю', 'ь', 'й'];
+  function stem(w) {
+    if (w.length <= 4) return w;
+    for (var i = 0; i < ENDINGS.length; i++) {
+      var e = ENDINGS[i];
+      if (w.length - e.length >= 3 && w.slice(-e.length) === e) {
+        w = w.slice(0, -e.length);
+        break;
+      }
+    }
+    return w.slice(0, 7);
+  }
+
+  var INDEX = [];
+  (function buildIndex() {
+    for (var i = 0; i < KB.length; i++) {
+      var c = KB[i];
+      var tm = {}, tx = {};
+      tokenize(c.t).forEach(function (w) { if (!STOP[w]) { var s = stem(w); tm[s] = (tm[s] || 0) + 1; } });
+      tokenize(c.x).forEach(function (w) { if (!STOP[w]) { var s = stem(w); tx[s] = (tx[s] || 0) + 1; } });
+      INDEX.push({ c: c, tm: tm, tx: tx, titleLow: c.t.toLowerCase(), textLow: (c.t + ' ' + c.x).toLowerCase() });
+    }
+  })();
+
+  function search(query, limit) {
+    var raw = query.toLowerCase().replace(/ё/g, 'е');
+    var terms = [];
+    var seenT = {};
+    tokenize(query).forEach(function (w) {
+      if (STOP[w] || w.length < 2) return;
+      var s = stem(w);
+      if (!seenT[s]) { seenT[s] = 1; terms.push(s); }
+    });
+    if (!terms.length) return [];
+    var res = [];
+    for (var i = 0; i < INDEX.length; i++) {
+      var it = INDEX[i], score = 0, matched = 0;
+      for (var k = 0; k < terms.length; k++) {
+        var s = terms[k];
+        var th = it.tm[s] || 0, xh = it.tx[s] || 0;
+        if (th) { score += 6 + Math.min(th, 2); matched++; }
+        if (xh) { score += 2 + Math.min(xh, 4) * 0.5; matched++; }
+      }
+      if (!matched) continue;
+      if (raw.length > 5) {
+        var q2 = raw.replace(/[^a-zа-я0-9 ]+/g, ' ').trim();
+        if (q2.length > 5 && it.titleLow.indexOf(q2) >= 0) score += 10;
+        else if (q2.length > 5 && it.textLow.indexOf(q2) >= 0) score += 4;
+      }
+      score += matched * 0.4;
+      res.push({ i: i, c: it.c, score: score });
+    }
+    res.sort(function (a, b) { return b.score - a.score; });
+    return res.slice(0, limit || 3);
+  }
+
+  function excerpt(text, maxLen) {
+    text = String(text || '').trim();
+    if (text.length <= maxLen) return text;
+    var cut = text.slice(0, maxLen);
+    var m = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    if (m > maxLen * 0.55) return cut.slice(0, m + 1);
+    var sp = cut.lastIndexOf(' ');
+    return (sp > maxLen * 0.5 ? cut.slice(0, sp) : cut).replace(/[,;:\-–—]\s*$/, '') + '…';
+  }
+
+  var PAGE_LABEL = {
+    'index.html': 'Главная', 'index.html#articles': 'Статьи', 'bodybuilding.html': 'Бодибилдинг',
+    'grip.html': 'Сила хвата', 'normativy.html': 'Нормативы', 'sy11.html': 'Рейтинг силы',
+    'food.html': 'Питание', 'hockey.html': 'Хоккей', 'about.html': 'Об авторе',
+    'messenger.html': 'Мессенджер «Филин»', 'community.html': 'Сообщество', 'room.html': 'Кабинет',
+    'geroi.html': 'Герои силы', 'legends.html': 'Зал Легенд', 'test-sport.html': 'Тест',
+    'product-grip.html': 'Прогрессия хвата', 'evsk-check.html': 'Проверка разряда', 'results.html': 'Результаты'
+  };
+
+  function linksFromHits(hits) {
+    var out = [], seen = {};
+    for (var i = 0; i < hits.length && out.length < 3; i++) {
+      var c = hits[i].c;
+      var key = c.u + '|' + (c.u === 'index.html#articles' ? c.t.slice(0, 40) : '');
+      if (seen[key]) continue;
+      seen[key] = 1;
+      var label = PAGE_LABEL[c.u] || c.s;
+      if (c.u === 'index.html#articles' && c.s.indexOf('Статья') === 0) label = 'Статья: ' + c.t.replace(/ — .*$/, '').slice(0, 34);
+      out.push({ t: label, u: c.u });
+    }
+    return out;
+  }
+
+  var SECTIONS_LINKS = [
+    { t: 'Тест', u: 'test-sport.html' }, { t: 'Бодибилдинг', u: 'bodybuilding.html' },
+    { t: 'Сила хвата', u: 'grip.html' }, { t: 'Нормативы', u: 'normativy.html' },
+    { t: 'Питание', u: 'food.html' }, { t: 'Герои силы', u: 'geroi.html' },
+    { t: 'Зал Легенд', u: 'legends.html' }, { t: 'Хоккей', u: 'hockey.html' },
+    { t: 'Рейтинг силы', u: 'sy11.html' }
+  ];
+
+  /* ---------- Локальный ответ по базе ---------- */
+  function localAnswer(q) {
+    var low = q.toLowerCase().replace(/ё/g, 'е').trim();
+    if (/^(привет|здравствуй|здравствуйте|хай|салют|добрый|доброе)/.test(low)) {
+      return { text: 'Привет! Я Катя — консультант СВМ. Спроси меня о разделах сайта, статьях, нормативах, питании, тесте или легендах силы.', links: [] };
+    }
+    if (/(спасибо|благодар|благодарю)/.test(low)) {
+      return { text: 'Пожалуйста! Сила — это дисциплина. Если что ещё нужно найти на сайте — спрашивай.', links: [] };
+    }
+    if (/(кто ты|как тебя зовут|что ты умеешь|что ты можешь|чем можешь помочь|ты кто)/.test(low)) {
+      return { text: 'Я Катя — маскот и онлайн-консультант сайта СВМ (svm.ru). Отвечаю на вопросы по материалам сайта: статьи, бодибилдинг, сила хвата, нормативы, питание, тест, герои и легенды. Спроси что-нибудь по теме — или нажми на подсказку ниже.', links: SECTIONS_LINKS.slice(0, 4) };
+    }
+    if (/(какие разделы|что есть на сайте|список страниц|навигация|куда зайти|какие страницы)/.test(low)) {
+      return { text: 'На сайте СВМ есть такие разделы: Тест «Насколько ты спортивный?», Бодибилдинг, Сила хвата, Нормативы, Рейтинг силы, Питание, Герои силы, Зал Легенд, Хоккей, Видео, Результаты и проверка разряда по ЕВСК, Мессенджер «Филин», Сообщество, Кабинет, Об авторе. Полный список всегда под рукой — во вкладке «Разделы» у левого края экрана.', links: SECTIONS_LINKS.slice(0, 6) };
+    }
+    if (/^(пока|до свидания|досвидания)/.test(low)) {
+      return { text: 'До встречи! Дисциплина каждый день — и всё получится.', links: [] };
+    }
+
+    var hits = search(q, 3);
+    if (!hits.length || hits[0].score < 3.5) {
+      return { text: 'Хм, по этому вопросу я пока не нашла ничего на сайте. Попробуй спросить про разделы СВМ: нормативы, сила хвата, питание, тест или легенды силы. Или открой нужную страницу через панель «Разделы» слева.', links: SECTIONS_LINKS.slice(0, 4) };
+    }
+    var top = hits[0].c;
+    var txt = excerpt(top.x, 560);
+    var links = linksFromHits(hits);
+    return { text: txt, src: top.s || PAGE_LABEL[top.u] || '', links: links };
+  }
+
+  /* ---------- ИИ-слой ---------- */
+  var aiDown = false;
+  function aiConfig() {
+    var cfg = (window.KATYA_AI || {});
+    try {
+      var ls = JSON.parse(localStorage.getItem('katyaAiConfig') || 'null');
+      if (ls && typeof ls === 'object') cfg = Object.assign({}, cfg, ls);
+    } catch (e) {}
+    return cfg;
+  }
+  function aiAvailable() {
+    var cfg = aiConfig();
+    return !!(cfg.proxy || (cfg.endpoint && cfg.key));
+  }
+
+  function sysPrompt(context) {
+    return 'Ты — Катя, маскот и онлайн-консультант сайта СВМ (svm.ru) — «Связь Старого и Нового», движение за силу тела и силу характера (девиз: «Сила — это дисциплина»). ' +
+      'Отвечай по-русски, дружелюбно, уверенно и кратко — 2–5 предложений, без воды, без канцелярита. ' +
+      'Опирайся ТОЛЬКО на приведённые ниже фрагменты материалов сайта; если ответа в них нет — честно скажи, что на сайте этого пока нет, и подскажи подходящий раздел. ' +
+      'Не выдумывай факты, цифры, ссылки и названия. Не давай медицинских диагнозов и опасных советов. ' +
+      'Не используй markdown-разметку (звёздочки, решётки); пиши обычным текстом.\n\n' +
+      'Фрагменты материалов сайта:\n' + (context || '');
+  }
+
+  function buildContext(q) {
+    var hits = search(q, 5);
+    if (!hits.length) hits = [{ i: 0 }, { i: 1 }, { i: 2 }];
+    var parts = [];
+    for (var k = 0; k < hits.length; k++) {
+      var c = KB[hits[k].i];
+      if (!c) continue;
+      parts.push('[' + (c.s || '') + ' · ' + (PAGE_LABEL[c.u] || c.u) + '] ' + c.t + ': ' + c.x.slice(0, 1100));
+    }
+    return parts.join('\n\n').slice(0, 6500);
+  }
+
+  function askAI(question) {
+    var cfg = aiConfig();
+    if (cfg.proxy || (cfg.endpoint && cfg.key)) {
+      var messages = [{ role: 'system', content: sysPrompt(buildContext(question)) }];
+      var recent = history.slice(-8);
+      for (var i = 0; i < recent.length; i++) {
+        if (recent[i].role === 'user' || recent[i].role === 'assistant') {
+          messages.push({ role: recent[i].role, content: String(recent[i].content || '').slice(0, 1500) });
+        }
+      }
+      messages.push({ role: 'user', content: question });
+
+      var url, headers, body;
+      if (cfg.proxy) {
+        url = cfg.proxy;
+        headers = { 'Content-Type': 'application/json' };
+        if (cfg.proxyHeaders && typeof cfg.proxyHeaders === 'object') {
+          for (var hk in cfg.proxyHeaders) if (Object.prototype.hasOwnProperty.call(cfg.proxyHeaders, hk)) headers[hk] = cfg.proxyHeaders[hk];
+        }
+        body = { messages: messages };
+      } else {
+        url = cfg.endpoint;
+        headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key };
+        body = { model: cfg.model || 'llama-3.3-70b-versatile', messages: messages, max_tokens: 500, temperature: 0.5 };
+      }
+
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 28000);
+      return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (d) {
+          clearTimeout(timer);
+          var a = d && (d.answer || (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) ||
+            (d.message && d.message.content) || d.content || d.reply);
+          if (!a) throw new Error('empty');
+          return String(a).trim();
+        })
+        .catch(function (e) { clearTimeout(timer); throw e; });
+    }
+    return Promise.reject(new Error('ai not configured'));
+  }
+
+  /* ---------- Рендер сообщений ---------- */
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function addMsg(role, content, opts) {
+    opts = opts || {};
+    var row = document.createElement('div');
+    row.className = 'kt-row ' + (role === 'user' ? 'user' : 'bot');
+    if (role !== 'user') {
+      var av = document.createElement('img');
+      av.className = 'kt-ava';
+      av.src = 'img/mascot-girl.jpg';
+      av.alt = 'Катя';
+      row.appendChild(av);
+    }
+    var bubble = document.createElement('div');
+    bubble.className = 'kt-b';
+    var html = '';
+    if (opts.src) html += '<span class="kt-src">' + esc(opts.src) + '</span>';
+    html += esc(content);
+    if (opts.links && opts.links.length) {
+      html += '<div class="kt-links">';
+      for (var i = 0; i < opts.links.length; i++) {
+        html += '<a href="' + esc(opts.links[i].u) + '">' + esc(opts.links[i].t) + '</a>';
+      }
+      html += '</div>';
+    }
+    bubble.innerHTML = html;
+    row.appendChild(bubble);
+    msgsEl.appendChild(row);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return row;
+  }
+
+  function addTyping() {
+    var row = document.createElement('div');
+    row.className = 'kt-row bot';
+    row.innerHTML = '<img class="kt-ava" src="img/mascot-girl.jpg" alt="Катя"><div class="kt-b kt-typing">Катя печатает…</div>';
+    msgsEl.appendChild(row);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return row;
+  }
+
+  function renderHistory() {
+    msgsEl.innerHTML = '';
+    if (!history.length) {
+      addMsg('assistant', 'Привет! Я Катя — консультант СВМ. Спроси меня о разделах сайта, статьях, нормативах, питании или тесте — отвечу по материалам сайта.', { src: 'Катя · консультант СВМ' });
+      return;
+    }
+    for (var i = 0; i < history.length; i++) {
+      var m = history[i];
+      if (m.role === 'user') addMsg('user', m.content);
+      else addMsg('assistant', m.content, { src: m.src || '', links: m.links || null });
+    }
+  }
+
+  /* ---------- Отправка ---------- */
+  var busy = false;
+  function answer(q) {
+    if (busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    addMsg('user', q);
+    history.push({ role: 'user', content: q });
+    saveHistory();
+    var typing = addTyping();
+
+    function finish(text, opts) {
+      typing.remove();
+      addMsg('assistant', text, opts);
+      history.push({ role: 'assistant', content: text, src: opts && opts.src, links: opts && opts.links });
+      history = history.slice(-16);
+      saveHistory();
+      busy = false;
+      sendBtn.disabled = false;
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }
+
+    if (aiAvailable() && !aiDown) {
+      statusEl.textContent = 'думаю…';
+      askAI(q).then(function (a) {
+        statusEl.textContent = 'консультант СВМ · ИИ на связи';
+        var hits = search(q, 3);
+        finish(a, { src: 'Катя · ИИ-консультант', links: hits.length ? linksFromHits(hits) : null });
+      }).catch(function () {
+        aiDown = true;
+        statusEl.textContent = 'консультант СВМ · отвечаю по базе сайта';
+        var r;
+        try { r = localAnswer(q); } catch (e) { r = { text: 'Ой, что-то пошло не так. Попробуй переформулировать вопрос.', links: [] }; }
+        finish(r.text, { src: r.src || 'Катя · по материалам сайта', links: r.links });
+      });
+    } else {
+      setTimeout(function () {
+        var r;
+        try { r = localAnswer(q); } catch (e) { r = { text: 'Ой, что-то пошло не так. Попробуй переформулировать вопрос.', links: [] }; }
+        finish(r.text, { src: r.src || 'Катя · по материалам сайта', links: r.links });
+      }, 350);
+    }
+  }
+
+  var CHIPS = ['Что такое СВМ?', 'Какие нормативы?', 'Как пройти тест?', 'Что почитать о силе хвата?', 'Сколько белка в день?', 'Кто автор сайта?'];
+  (function renderChips() {
+    CHIPS.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kt-chip';
+      b.textContent = t;
+      b.addEventListener('click', function () {
+        input.value = '';
+        if (input.offsetParent) answer(t);
+      });
+      chipsEl.appendChild(b);
+    });
+  })();
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = input.value.trim();
+    if (!q || busy) return;
+    input.value = '';
+    answer(q);
+  });
+
+  function open() {
+    panel.classList.add('kt-open');
+    fab.setAttribute('aria-expanded', 'true');
+    if (!msgsEl.childNodes.length) renderHistory();
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 120);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+  function close() {
+    panel.classList.remove('kt-open');
+    fab.setAttribute('aria-expanded', 'false');
+  }
+  fab.setAttribute('aria-expanded', 'false');
+  fab.addEventListener('click', function () {
+    if (panel.classList.contains('kt-open')) close(); else open();
+  });
+  closeBtn.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && panel.classList.contains('kt-open')) close();
+  });
+
+  // автоподстройка статуса
+  if (aiAvailable()) {
+    statusEl.textContent = 'консультант СВМ · ИИ на связи';
+  } else {
+    statusEl.textContent = 'консультант СВМ · отвечаю по материалам сайта';
+  }
+})();
