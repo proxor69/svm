@@ -1,8 +1,14 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://proxor69.github.io/svm-site/sitemap.xml
-
-# Не индексировать служебное
 Disallow: /admin.html
 Disallow: /proto.html
+Disallow: /chat.html
+Disallow: /filin.html
+Disallow: /room.html
+Disallow: /trainer-login.html
+Disallow: /trainer-room.html
+Disallow: /contract-final.html
+Disallow: /contract-svm.html
+
+Sitemap: https://proxor69.github.io/svm/sitemap.xml
