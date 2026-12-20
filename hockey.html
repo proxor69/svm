@@ -68,7 +68,7 @@
 
   /* 3D-площадка (CSS: изометрия, без WebGL) */
   .arena-wrap{position:relative;width:100%;margin:22px 0;}
-  .arena{position:relative;width:100%;aspect-ratio:16/9;background:#0b0e13;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);}
+  .arena{position:relative;width:100%;aspect-ratio:24/11;background:#0b0e13;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);}
   .arena canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
   .arena-hint{position:absolute;right:10px;top:10px;z-index:2;font:800 10px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);background:rgba(14,17,22,.72);border:1px solid rgba(242,200,50,.6);border-radius:999px;padding:5px 10px;pointer-events:none;}
   .replay{display:flex;justify-content:center;margin:14px 06px;}
@@ -177,7 +177,7 @@
     <h2>2D-площадка</h2>
     <p class="sub">Двухмерный каток в пиксельном стиле Minecraft: две пятёрки и вратари из блоков, у каждого — шлем, свитер с номером, клюшка и коньки. Нажми «Розыгрыш» — атака разыгрывается по позициям. Нажми на приём снизу — увидишь, как он выглядит на льду.</p>
     <div class="arena-wrap"><div class="arena" id="arena">
-      <canvas id="hkCanvas" width="480" height="270" aria-label="2D-хоккейная площадка: две команды по шесть игроков в стиле Minecraft"></canvas>
+      <canvas id="hkCanvas" width="960" height="440" aria-label="2D-хоккейная площадка: две команды по шесть игроков в стиле Minecraft"></canvas>
       <div class="arena-hint">СВМ · 2D</div>
     </div></div>
     <div class="replay"><button id="replayBtn" type="button">⟳ Розыгрыш вбрасывания</button></div>
@@ -221,8 +221,9 @@ var MOVES=[
 var $=function(id){ return document.getElementById(id); };
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
+var W=960, H=440;
 var cv=null, ctx=null, BG=null;
-var players=[], puck={x:240,y:236,tx:240,ty:236,trail:[]};
+var players=[], puck={x:480,y:366,tx:480,ty:366,trail:[]};
 var effects=[], shake=0, highlight=null, animRunning=false, animStart=0, animSteps=[], animIdx=0;
 var COLS={
   a:{jersey:"#f2c832",trim:"#14161a",helmet:"#f2c832",sock:"#f2c832"},
@@ -231,18 +232,18 @@ var COLS={
 
 function buildPlayers(){
   players=[
-    {id:"aC", team:"a",role:"C",num:10,face: 1,hx:228,hy:220},
-    {id:"aL", team:"a",role:"W",num: 7,face: 1,hx:186,hy:214},
-    {id:"aR", team:"a",role:"W",num:17,face: 1,hx:274,hy:226},
-    {id:"aD1",team:"a",role:"D",num:55,face: 1,hx:136,hy:212},
-    {id:"aD2",team:"a",role:"D",num:44,face: 1,hx:108,hy:224},
-    {id:"aG", team:"a",role:"G",num: 1,face: 1,hx: 62,hy:222},
-    {id:"bC", team:"b",role:"C",num: 9,face:-1,hx:252,hy:220},
-    {id:"bL", team:"b",role:"W",num:23,face:-1,hx:294,hy:214},
-    {id:"bR", team:"b",role:"W",num:11,face:-1,hx:206,hy:226},
-    {id:"bD1",team:"b",role:"D",num:77,face:-1,hx:344,hy:212},
-    {id:"bD2",team:"b",role:"D",num: 5,face:-1,hx:372,hy:224},
-    {id:"bG", team:"b",role:"G",num:31,face:-1,hx:418,hy:222}
+    {id:"aC", team:"a",role:"C",num:10,face: 1,hx:404,hy:344},
+    {id:"aL", team:"a",role:"W",num: 7,face: 1,hx:356,hy:284},
+    {id:"aR", team:"a",role:"W",num:17,face: 1,hx:366,hy:416},
+    {id:"aD1",team:"a",role:"D",num:55,face: 1,hx:252,hy:308},
+    {id:"aD2",team:"a",role:"D",num:44,face: 1,hx:262,hy:396},
+    {id:"aG", team:"a",role:"G",num: 1,face: 1,hx:128,hy:344},
+    {id:"bC", team:"b",role:"C",num: 9,face:-1,hx:556,hy:344},
+    {id:"bL", team:"b",role:"W",num:23,face:-1,hx:604,hy:284},
+    {id:"bR", team:"b",role:"W",num:11,face:-1,hx:594,hy:416},
+    {id:"bD1",team:"b",role:"D",num:77,face:-1,hx:708,hy:308},
+    {id:"bD2",team:"b",role:"D",num: 5,face:-1,hx:698,hy:396},
+    {id:"bG", team:"b",role:"G",num:31,face:-1,hx:832,hy:344}
   ];
   players.forEach(function(p){ p.x=p.hx; p.y=p.hy; p.tx=p.hx; p.ty=p.hy; p.pose=null; });
 }
@@ -250,79 +251,90 @@ function P(id){ for(var i=0;i<players.length;i++){ if(players[i].id===id) return
 
 function resetPositions(instant){
   players.forEach(function(p){ p.tx=p.hx; p.ty=p.hy; p.pose=null; if(instant){ p.x=p.hx; p.y=p.hy; } });
-  puck.tx=240; puck.ty=236; if(instant){ puck.x=240; puck.y=236; puck.trail=[]; }
+  puck.tx=480; puck.ty=366; if(instant){ puck.x=480; puck.y=366; puck.trail=[]; }
 }
 
 function fx(text,x,y,color,size){
   while(effects.length>1) effects.shift();
-  effects.push({text:text,x:x,y:y,color:color||"#f2c832",size:size||14,t0:performance.now()/1000});
+  effects.push({text:text,x:x,y:y,color:color||"#f2c832",size:size||16,t0:performance.now()/1000});
 }
 
 function drawBackground(){
-  BG=document.createElement("canvas"); BG.width=480; BG.height=270;
+  BG=document.createElement("canvas"); BG.width=W; BG.height=H;
   var b=BG.getContext("2d");
-  b.fillStyle="#0b0e13"; b.fillRect(0,0,480,270);
+  b.fillStyle="#0b0e13"; b.fillRect(0,0,W,H);
   var seed=20261219;
   function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
   var palette=["#2a2f38","#3a4250","#8b93a0","#b9c2cf","#e3b23c","#5b9bd0","#7d8590","#5a4634","#3f5a7a","#8c6a4a"];
   // трибуны
-  for(var row=0; row<8; row++){
-    var y=52+row*9;
-    for(var x=-4; x<484; x+=8){
+  for(var row=0; row<12; row++){
+    var y=6+row*12;
+    for(var x=-6; x<W+8; x+=12){
       if(rnd()<0.12) continue;
       b.fillStyle=palette[Math.floor(rnd()*palette.length)];
       b.globalAlpha=0.5+rnd()*0.35;
-      b.fillRect(x+Math.floor(rnd()*2), y+Math.floor(rnd()*2), 5, 6);
+      b.fillRect(x+Math.floor(rnd()*3), y+Math.floor(rnd()*3), 8, 9);
     }
   }
   b.globalAlpha=1;
-  var g=b.createLinearGradient(0,0,0,130);
+  var g=b.createLinearGradient(0,0,0,150);
   g.addColorStop(0,"rgba(5,7,10,.92)"); g.addColorStop(1,"rgba(5,7,10,0)");
-  b.fillStyle=g; b.fillRect(0,0,480,130);
+  b.fillStyle=g; b.fillRect(0,0,W,150);
   // стекло
-  b.fillStyle="rgba(180,210,235,.18)"; b.fillRect(0,126,480,2);
+  b.fillStyle="rgba(180,210,235,.18)"; b.fillRect(0,157,W,3);
   // борта с рекламой
-  b.fillStyle="#10151c"; b.fillRect(0,128,480,20);
-  b.fillStyle="#2a2f38"; b.fillRect(0,128,480,2);
-  b.font="bold 9px monospace"; b.textAlign="left"; b.textBaseline="middle";
-  for(var x2=8; x2<480; x2+=96){
-    b.fillStyle="rgba(242,200,50,.8)"; b.fillText("СВМ", x2, 138);
-    b.fillStyle="rgba(154,164,181,.6)"; b.fillText("ХОККЕЙ", x2+24, 138);
+  b.fillStyle="#10151c"; b.fillRect(0,160,W,46);
+  b.fillStyle="#2a2f38"; b.fillRect(0,160,W,3);
+  b.fillStyle="rgba(242,200,50,.7)"; b.fillRect(0,203,W,3);
+  b.font="bold 15px monospace"; b.textAlign="left"; b.textBaseline="middle";
+  for(var x2=16; x2<W; x2+=168){
+    b.fillStyle="rgba(242,200,50,.8)"; b.fillText("СВМ", x2, 182);
+    b.fillStyle="rgba(154,164,181,.6)"; b.fillText("ХОККЕЙ", x2+46, 182);
   }
   // лёд
-  var g2=b.createLinearGradient(0,148,0,270);
+  var IY=206;
+  var g2=b.createLinearGradient(0,IY,0,H);
   g2.addColorStop(0,"#c9d8e2"); g2.addColorStop(0.25,"#e6eef4"); g2.addColorStop(1,"#f7fafc");
-  b.fillStyle=g2; b.fillRect(0,148,480,122);
-  b.fillStyle="rgba(10,14,20,.22)"; b.fillRect(0,148,480,4);
+  b.fillStyle=g2; b.fillRect(0,IY,W,H-IY);
+  b.fillStyle="rgba(10,14,20,.22)"; b.fillRect(0,IY,W,5);
   // разметка
-  b.fillStyle="rgba(70,130,200,.30)"; b.fillRect(148,148,4,122); b.fillRect(328,148,4,122);
-  b.fillStyle="rgba(200,50,50,.32)"; b.fillRect(238,148,4,122);
+  b.fillStyle="rgba(70,130,200,.30)"; b.fillRect(316,IY,5,H-IY); b.fillRect(640,IY,5,H-IY);
+  b.fillStyle="rgba(200,50,50,.32)"; b.fillRect(477,IY,6,H-IY);
+  b.fillRect(88,IY,3,H-IY); b.fillRect(870,IY,3,H-IY);
   function ring(cx,cy,rx,ry){
-    b.strokeStyle="rgba(200,50,50,.32)"; b.lineWidth=1;
+    b.strokeStyle="rgba(200,50,50,.32)"; b.lineWidth=1.5;
     b.beginPath(); b.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); b.stroke();
   }
-  ring(240,192,30,9); ring(74,200,25,8); ring(406,200,25,8);
+  ring(480,340,64,22); ring(196,340,46,17); ring(764,340,46,17);
+  b.fillStyle="rgba(200,50,50,.5)";
+  [[480,340],[196,340],[764,340]].forEach(function(d){
+    b.beginPath(); b.ellipse(d[0],d[1],4,2,0,0,Math.PI*2); b.fill();
+  });
+  // вратарские зоны
   b.fillStyle="rgba(90,155,208,.22)";
-  b.beginPath(); b.ellipse(74,224,16,7,0,0,Math.PI*2); b.fill();
-  b.beginPath(); b.ellipse(406,224,16,7,0,0,Math.PI*2); b.fill();
-  // лёгкие блики на льду
+  b.beginPath(); b.ellipse(132,338,30,12,0,0,Math.PI*2); b.fill();
+  b.beginPath(); b.ellipse(828,338,30,12,0,0,Math.PI*2); b.fill();
+  // блики на льду
   b.fillStyle="rgba(255,255,255,.35)";
-  b.fillRect(90,172,120,1); b.fillRect(260,184,150,1); b.fillRect(40,244,170,1); b.fillRect(300,254,140,1);
+  b.fillRect(150,236,240,2); b.fillRect(520,262,280,2); b.fillRect(90,384,300,2); b.fillRect(600,404,260,2);
 }
 
 function drawGoal(dir){
-  var back=dir<0 ? 14 : 466;
-  var front=dir<0 ? 58 : 422;
+  var back=dir<0 ? 18 : 942;
+  var front=dir<0 ? 90 : 870;
   var x0=Math.min(back,front), x1=Math.max(back,front);
-  ctx.fillStyle="rgba(240,246,250,.45)"; ctx.fillRect(x0,190,x1-x0,44);
+  var y0=276, y1=372;
+  ctx.fillStyle="rgba(240,246,250,.45)"; ctx.fillRect(x0,y0,x1-x0,y1-y0);
   ctx.strokeStyle="rgba(110,130,145,.55)"; ctx.lineWidth=1;
-  for(var x=x0+5; x<x1; x+=6){ ctx.beginPath(); ctx.moveTo(x+0.5,191); ctx.lineTo(x+0.5,233); ctx.stroke(); }
-  for(var y=196; y<234; y+=6){ ctx.beginPath(); ctx.moveTo(x0,y+0.5); ctx.lineTo(x1,y+0.5); ctx.stroke(); }
+  for(var x=x0+9; x<x1; x+=10){ ctx.beginPath(); ctx.moveTo(x+0.5,y0+1); ctx.lineTo(x+0.5,y1-1); ctx.stroke(); }
+  for(var y=y0+10; y<y1; y+=10){ ctx.beginPath(); ctx.moveTo(x0,y+0.5); ctx.lineTo(x1,y+0.5); ctx.stroke(); }
   ctx.fillStyle="#c83232";
-  ctx.fillRect(x0-1,189,x1-x0+2,3);
-  ctx.fillRect(x0-2,189,3,46);
-  ctx.fillRect(x1-1,189,3,46);
-  ctx.fillStyle="rgba(200,50,50,.55)"; ctx.fillRect(x1-1,233,2,4);
+  ctx.fillRect(x0-2,y0-2,x1-x0+4,4);
+  ctx.fillRect(x0-2,y0-2,4,y1-y0+4);
+  ctx.fillRect(x1-2,y0-2,4,y1-y0+4);
+  ctx.fillRect(dir<0 ? x1-4 : x0, y1, 4, 7);
+  ctx.fillStyle="rgba(200,50,50,.55)";
+  ctx.fillRect(x1-2,y1+2,3,8);
 }
 
 function drawPlayer(p, t){
@@ -330,68 +342,73 @@ function drawPlayer(p, t){
   var x=Math.round(p.x), y=Math.round(p.y), dir=p.face;
   var moving=Math.abs(p.tx-p.x)>0.6;
   var gait=moving ? Math.sin(t*13+p.num*0.7) : 0;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(1.4,1.4);
   ctx.fillStyle="rgba(0,0,0,.30)";
-  ctx.beginPath(); ctx.ellipse(x,y+1,12,3,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0,1,12,3,0,0,Math.PI*2); ctx.fill();
 
   if(p.role==="G"){
     // щитки
-    ctx.fillStyle="#e9eef2"; ctx.fillRect(x-9,y-15,7,13); ctx.fillRect(x+2,y-15,7,13);
-    ctx.fillStyle=C.jersey; ctx.fillRect(x-9,y-15,7,3); ctx.fillRect(x+2,y-15,7,3);
+    ctx.fillStyle="#e9eef2"; ctx.fillRect(-8,-15,6,12); ctx.fillRect(2,-15,6,12);
+    ctx.fillStyle=C.jersey; ctx.fillRect(-8,-15,6,3); ctx.fillRect(2,-15,6,3);
     // коньки
-    ctx.fillStyle="#20242c"; ctx.fillRect(x-9,y-3,7,3); ctx.fillRect(x+2,y-3,7,3);
-    ctx.fillStyle="#c9d1de"; ctx.fillRect(x-10,y,8,1); ctx.fillRect(x+2,y,8,1);
+    ctx.fillStyle="#20242c"; ctx.fillRect(-9,-3,7,3); ctx.fillRect(2,-3,7,3);
+    ctx.fillStyle="#c9d1de"; ctx.fillRect(-10,0,8,1); ctx.fillRect(2,0,8,1);
     // свитер
-    ctx.fillStyle=C.jersey; ctx.fillRect(x-8,y-27,16,13);
-    ctx.fillStyle=C.trim; ctx.fillRect(x-8,y-16,16,2);
-    ctx.fillStyle=p.team==="a"?"#14161a":"#fff"; ctx.font="bold 8px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillText(String(p.num),x,y-22);
+    ctx.fillStyle=C.jersey; ctx.fillRect(-8,-27,16,13);
+    ctx.fillStyle=C.trim; ctx.fillRect(-8,-16,16,2);
+    ctx.fillStyle=p.team==="a"?"#14161a":"#fff"; ctx.font="bold 8.5px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(String(p.num),0,-22);
     // блин
-    ctx.fillStyle=C.trim; ctx.fillRect(x+dir*7-2,y-24,6,7);
+    ctx.fillStyle=C.trim; ctx.fillRect(dir*7-2,-24,6,7);
     // вратарская клюшка
     ctx.strokeStyle="#caa56a"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(x+dir*8,y-18); ctx.lineTo(x+dir*12,y-1); ctx.stroke();
-    ctx.fillStyle="#1b1f26"; ctx.fillRect(x+dir*12-(dir>0?0:8),y-3,8,3);
+    ctx.beginPath(); ctx.moveTo(dir*8,-18); ctx.lineTo(dir*12,-1); ctx.stroke();
+    ctx.fillStyle="#1b1f26"; ctx.fillRect(dir*12-(dir>0?0:8),-3,8,3);
     // маска
-    ctx.fillStyle="#dfe6ec"; ctx.fillRect(x-7,y-41,14,13);
+    ctx.fillStyle="#dfe6ec"; ctx.fillRect(-7,-41,14,13);
     ctx.fillStyle="#1b1f26";
-    ctx.fillRect(x+(dir>0?0:-6),y-36,6,1); ctx.fillRect(x+(dir>0?0:-6),y-33,6,1);
-    ctx.fillRect(x+dir*4-1,y-37,1,7);
-    ctx.fillStyle=C.jersey; ctx.fillRect(x-7,y-42,14,3);
+    ctx.fillRect(dir>0?0:-6,-36,6,1); ctx.fillRect(dir>0?0:-6,-33,6,1);
+    ctx.fillRect(dir*4-1,-37,1,7);
+    ctx.fillStyle=C.jersey; ctx.fillRect(-7,-42,14,3);
+    ctx.restore();
     return;
   }
 
   var g1=Math.round(gait), g2=-g1;
   // коньки и лезвия
-  ctx.fillStyle="#20242c"; ctx.fillRect(x-6+g1,y-4,5,4); ctx.fillRect(x+1+g2,y-4,5,4);
-  ctx.fillStyle="#c9d1de"; ctx.fillRect(x-7+g1,y,7,1); ctx.fillRect(x+g2,y,7,1);
+  ctx.fillStyle="#20242c"; ctx.fillRect(-6+g1,-4,5,4); ctx.fillRect(1+g2,-4,5,4);
+  ctx.fillStyle="#c9d1de"; ctx.fillRect(-7+g1,0,7,1); ctx.fillRect(g2,0,7,1);
   // ноги (трусы и гетры)
-  ctx.fillStyle="#262b33"; ctx.fillRect(x-6+g1,y-14,5,11); ctx.fillRect(x+1+g2,y-14,5,11);
-  ctx.fillStyle=C.sock; ctx.fillRect(x-6+g1,y-10,5,2); ctx.fillRect(x+1+g2,y-10,5,2);
+  ctx.fillStyle="#262b33"; ctx.fillRect(-6+g1,-14,5,11); ctx.fillRect(1+g2,-14,5,11);
+  ctx.fillStyle=C.sock; ctx.fillRect(-6+g1,-10,5,2); ctx.fillRect(1+g2,-10,5,2);
   // свитер
-  ctx.fillStyle=C.jersey; ctx.fillRect(x-7,y-27,14,14);
-  ctx.fillStyle=C.trim; ctx.fillRect(x-7,y-15,14,2);
-  ctx.fillStyle=p.team==="a"?"#14161a":"#fff"; ctx.font="bold 8px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillText(String(p.num),x,y-22);
+  ctx.fillStyle=C.jersey; ctx.fillRect(-7,-27,14,14);
+  ctx.fillStyle=C.trim; ctx.fillRect(-7,-15,14,2);
+  ctx.fillStyle=p.team==="a"?"#14161a":"#fff"; ctx.font="bold 8.5px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(String(p.num),0,-22);
   // рука и крага
-  ctx.fillStyle=C.jersey; ctx.fillRect(x+dir*4-2,y-25,5,6);
-  ctx.fillStyle="#3a2c1f"; ctx.fillRect(x+dir*7-1,y-20,4,4);
+  ctx.fillStyle=C.jersey; ctx.fillRect(dir*4-2,-25,5,6);
+  ctx.fillStyle="#3a2c1f"; ctx.fillRect(dir*7-1,-20,4,4);
   // клюшка
   ctx.strokeStyle="#caa56a"; ctx.lineWidth=2;
   if(p.pose && p.pose.shoot){
-    ctx.beginPath(); ctx.moveTo(x+dir*9,y-20); ctx.lineTo(x+dir*17,y-32); ctx.stroke();
-    ctx.fillStyle="#1b1f26"; ctx.save(); ctx.translate(x+dir*17,y-32); ctx.rotate(dir*-0.7); ctx.fillRect(0,-2,10,3); ctx.restore();
+    ctx.beginPath(); ctx.moveTo(dir*9,-20); ctx.lineTo(dir*17,-32); ctx.stroke();
+    ctx.fillStyle="#1b1f26"; ctx.save(); ctx.translate(dir*17,-32); ctx.rotate(dir*-0.7); ctx.fillRect(0,-2,10,3); ctx.restore();
   } else {
-    ctx.beginPath(); ctx.moveTo(x+dir*9,y-20); ctx.lineTo(x+dir*19,y-1); ctx.stroke();
-    ctx.fillStyle="#1b1f26"; ctx.fillRect(x+dir*19-(dir>0?0:10),y-2,10,3);
+    ctx.beginPath(); ctx.moveTo(dir*9,-20); ctx.lineTo(dir*19,-1); ctx.stroke();
+    ctx.fillStyle="#1b1f26"; ctx.fillRect(dir*19-(dir>0?0:10),-2,10,3);
   }
   // голова (блок), волосы, шлем
-  ctx.fillStyle="#d9a066"; ctx.fillRect(x-6,y-39,13,12);
-  ctx.fillStyle="#4a3524"; ctx.fillRect(x-6,y-40,13,3);
-  ctx.fillStyle=C.helmet; ctx.fillRect(x-7,y-42,15,6); ctx.fillRect(x-7,y-42,3,12);
+  ctx.fillStyle="#d9a066"; ctx.fillRect(-6,-39,13,12);
+  ctx.fillStyle="#4a3524"; ctx.fillRect(-6,-40,13,3);
+  ctx.fillStyle=C.helmet; ctx.fillRect(-7,-42,15,6); ctx.fillRect(-7,-42,3,12);
   // глаза и рот
   ctx.fillStyle="#1b1b1b";
-  ctx.fillRect(x+(dir>0?0:-2),y-35,2,2); ctx.fillRect(x+(dir>0?3:-5),y-35,2,2);
-  ctx.fillStyle="#8a5a3c"; ctx.fillRect(x+(dir>0?1:-3),y-31,3,1);
+  ctx.fillRect(dir>0?0:-2,-35,2,2); ctx.fillRect(dir>0?3:-5,-35,2,2);
+  ctx.fillStyle="#8a5a3c"; ctx.fillRect(dir>0?1:-3,-31,3,1);
+  ctx.restore();
 }
 
 function drawPuck(){
@@ -399,12 +416,12 @@ function drawPuck(){
     var tr=puck.trail[i];
     ctx.globalAlpha=(i+1)/puck.trail.length*0.30;
     ctx.fillStyle="#111";
-    ctx.beginPath(); ctx.ellipse(tr.x,tr.y,2,1,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(tr.x,tr.y,3,1.5,0,0,Math.PI*2); ctx.fill();
   }
   ctx.globalAlpha=1;
-  ctx.fillStyle="rgba(0,0,0,.30)"; ctx.beginPath(); ctx.ellipse(puck.x,puck.y+2,5,2,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="#15181d"; ctx.beginPath(); ctx.ellipse(puck.x,puck.y,4.5,3,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="#5b6470"; ctx.fillRect(Math.round(puck.x)-2,Math.round(puck.y)-2,2,1);
+  ctx.fillStyle="rgba(0,0,0,.30)"; ctx.beginPath(); ctx.ellipse(puck.x,puck.y+3,7,2.5,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#15181d"; ctx.beginPath(); ctx.ellipse(puck.x,puck.y,6,4,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#5b6470"; ctx.fillRect(Math.round(puck.x)-3,Math.round(puck.y)-3,3,1);
 }
 
 function drawFx(){
@@ -417,7 +434,7 @@ function drawFx(){
     ctx.globalAlpha=Math.max(0,Math.min(1,al));
     ctx.font="bold "+e.size+"px monospace";
     ctx.textAlign="center"; ctx.textBaseline="middle";
-    var yy=e.y-6*k;
+    var yy=e.y-8*k;
     ctx.fillStyle="rgba(10,12,16,.9)";
     ctx.fillText(e.text,e.x+2,yy+2);
     ctx.fillStyle=e.color;
@@ -460,15 +477,16 @@ function frame(ts){
   drawGoal(-1); drawGoal(1);
 
   var sorted=players.slice().sort(function(a,b){ return a.y-b.y; });
-  sorted.forEach(function(p){ if(p.y<226) drawPlayer(p,t); });
+  var split=puck.y-8;
+  sorted.forEach(function(p){ if(p.y<split) drawPlayer(p,t); });
   drawPuck();
-  sorted.forEach(function(p){ if(p.y>=226) drawPlayer(p,t); });
+  sorted.forEach(function(p){ if(p.y>=split) drawPlayer(p,t); });
 
   if(highlight){
     var hp=P(highlight);
     if(hp){
-      ctx.strokeStyle="#f2c832"; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.ellipse(hp.x,hp.y+1,16,5,0,0,Math.PI*2); ctx.stroke();
+      ctx.strokeStyle="#f2c832"; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.ellipse(hp.x,hp.y+1,22,6.5,0,0,Math.PI*2); ctx.stroke();
     }
   }
   drawFx();
@@ -488,56 +506,63 @@ function buildReplaySteps(){
   function at(t,fn){ steps.push({t:t,fn:fn}); }
 
   at(0.05,function(){
+    P("aC").tx=456; P("aC").ty=344;
+    P("bC").tx=504; P("bC").ty=344;
+    puck.tx=480; puck.ty=366;
     note('<b style="color:var(--gold)">Вбрасывание</b> — центральный №10 выигрывает шайбу.');
-    fx("ВБРАСЫВАНИЕ",240,174,"#f2c832",12);
+    fx("ВБРАСЫВАНИЕ",480,244,"#f2c832",15);
   });
   at(0.9,function(){
-    P("aC").tx=236; P("bC").tx=256; P("aL").tx=196;
-    puck.tx=176; puck.ty=236;
+    P("aC").tx=420; P("bC").tx=530;
+    P("aL").tx=344; P("aL").ty=292;
+    P("bD1").tx=664; P("bD1").ty=306;
+    puck.tx=322; puck.ty=300;
     note('<b style="color:var(--gold)">Пас на крайнего</b> — центр №10 отдаёт левому крайнему №7, защитник №77 давит.');
-    fx("ПАС",198,186,"#f2c832",12);
+    fx("ПАС",330,236,"#f2c832",15);
   });
   at(1.8,function(){
-    P("aL").tx=302; P("aL").ty=212;
-    P("bD1").tx=322; P("bD1").ty=212;
-    P("aC").tx=268;
-    puck.tx=294; puck.ty=232;
+    P("aL").tx=600; P("aL").ty=284;
+    P("bD1").tx=652; P("bD1").ty=290;
+    P("aC").tx=470; P("aC").ty=340;
+    puck.tx=604; puck.ty=290;
     note('<b style="color:var(--gold)">Проход по флангу</b> — крайний №7 принимает и рвёт вдоль борта.');
   });
   at(2.7,function(){
-    P("bD1").tx=304; P("aL").tx=286;
-    puck.tx=246; puck.ty=236;
-    P("aC").tx=252;
-    fx("ХИТ!",306,184,"#5b9bd0",14);
+    P("bD1").tx=620; P("bD1").ty=296;
+    P("aL").tx=560; P("aL").ty=280;
+    P("aC").tx=512; P("aC").ty=338;
+    puck.tx=508; puck.ty=334;
+    fx("ХИТ!",616,240,"#5b9bd0",15);
     note('<b style="color:#5b9bd0">Силовой приём</b> — защитник №77 встречает у борта, шайба уходит к центру.');
   });
   at(3.5,function(){
-    P("aC").tx=352; P("bD2").tx=374;
-    puck.tx=352; puck.ty=234;
-    fx("ОБВОДКА",352,200,"#f2c832",12);
+    P("aC").tx=730; P("aC").ty=336;
+    P("bD2").tx=762; P("bD2").ty=348;
+    puck.tx=734; puck.ty=330;
+    fx("ОБВОДКА",730,244,"#f2c832",15);
     note('<b style="color:var(--gold)">Обводка 1-в-1</b> — центр №10 возвращает шайбу и уходит от защитника №5.');
   });
   at(4.4,function(){
-    P("aC").tx=388; P("aC").pose={shoot:true};
-    puck.tx=394; puck.ty=234;
-    P("bG").tx=408;
-    fx("БРОСОК!",300,168,"#f2c832",14);
+    P("aC").tx=806; P("aC").pose={shoot:true};
+    puck.tx=814; puck.ty=330;
+    P("bG").tx=824;
+    fx("БРОСОК!",644,232,"#f2c832",16);
     note('<b style="color:var(--gold)">Бросок в касание!</b> — one-timer с «пятачка», вратарь №31 выкатывается.');
   });
   at(4.85,function(){
     P("aC").pose=null;
-    puck.tx=430; puck.ty=228;
+    puck.tx=886; puck.ty=318;
   });
   at(5.45,function(){
     if(Math.random()<0.6){
-      puck.tx=456; puck.ty=228;
-      shake=9;
-      fx("ГОЛ!",398,120,"#ff5a5a",26);
+      puck.tx=922; puck.ty=310;
+      shake=10;
+      fx("ГОЛ!",812,168,"#ff5a5a",30);
       note('<b style="color:var(--red)">ГОЛ!</b> — шайба в сетке. Хоккей — это три периода такой работы.');
     } else {
-      P("bG").tx=406;
-      puck.tx=398; puck.ty=240;
-      fx("СЕЙВ!",392,160,"#5b9bd0",16);
+      P("bG").tx=822;
+      puck.tx=818; puck.ty=330;
+      fx("СЕЙВ!",826,214,"#5b9bd0",18);
       note('<b style="color:#5b9bd0">Сейв вратаря!</b> — клюшка на лёд, угол закрыт. Буллит бы решил.');
     }
   });
@@ -561,8 +586,8 @@ function playMove(i){
   var m=MOVES[i]; if(!m) return;
   animRunning=false; animIdx=0; effects=[]; shake=0; highlight=null;
   resetPositions(true);
-  var px=40+m.pos.x/100*400;
-  var py=236;
+  var px=132+m.pos.x/100*700;
+  var py=392;
   puck.tx=px; puck.ty=py;
   var best=null, bd=1e9;
   players.forEach(function(p){
@@ -571,11 +596,11 @@ function playMove(i){
     if(d<bd){ bd=d; best=p; }
   });
   if(best){
-    best.tx=px+(best.team==="a" ? -22 : 22);
-    best.ty=222;
+    best.tx=px+(best.team==="a" ? -46 : 46);
+    best.ty=372;
     highlight=best.id;
   }
-  fx(m.tag==="atak"?"АТАКА":(m.tag==="def"?"ОБОРОНА":"ВРАТАРЬ"),px,162,m.tag==="def"?"#5b9bd0":"#f2c832",14);
+  fx(m.tag==="atak"?"АТАКА":(m.tag==="def"?"ОБОРОНА":"ВРАТАРЬ"),px,244,m.tag==="def"?"#5b9bd0":"#f2c832",16);
   say('<b style="color:var(--gold)">'+esc(m.name)+'</b> — '+esc(m.d)+'<br><span style="color:var(--muted)">'+m.tag.toUpperCase()+' · позиция на льду: '+m.pos.x+'%×'+m.pos.y+'%</span>');
   setTimeout(function(){
     if(!animRunning){ resetPositions(false); highlight=null; }
@@ -602,6 +627,7 @@ function buildMoves(){
 (function initRink(){
   cv=$("hkCanvas");
   if(!cv) return;
+  cv.width=W; cv.height=H;
   ctx=cv.getContext("2d");
   ctx.imageSmoothingEnabled=false;
   buildPlayers();
