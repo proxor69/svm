@@ -57,6 +57,24 @@
   .card .btn.del{border-color:var(--red);color:var(--red)}
   .empty{color:var(--muted);text-align:center;padding:40px 0}
 
+  .sec-title{margin:34px 0 4px;font-size:1.25rem;border-left:3px solid var(--gold);padding-left:12px;display:flex;align-items:center;gap:10px}
+  .sec-title .cnt{font-size:.78rem;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 10px;font-weight:700}
+  .msg-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative;overflow:hidden}
+  .msg-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .msg-card .kind{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 9px;margin-bottom:6px}
+  .msg-card .kind.plan{color:var(--green);border-color:var(--green)}
+  .msg-card .who{font-weight:800;font-size:1.02rem}
+  .msg-card .ct{color:var(--steel);font-size:.84rem;word-break:break-word}
+  .msg-card .dt{color:var(--muted);font-size:.74rem;margin:2px 0 8px}
+  .msg-card .txt{white-space:pre-wrap;color:var(--ink);font-size:.9rem;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-height:220px;overflow:auto;margin:6px 0 10px}
+  .msg-card .plan-list{font-size:.84rem;color:var(--steel);margin:6px 0 10px;display:grid;gap:2px}
+  .msg-card .plan-list b{color:#fff}
+  .msg-card .actions{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .msg-card .btn{background:var(--panel2);border:1px solid var(--line);color:var(--steel);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:.8rem}
+  .msg-card .btn:hover{color:#fff;border-color:var(--steel)}
+  .msg-card .btn.del{border-color:var(--red);color:var(--red)}
+  .empty-mini{color:var(--muted);font-size:.88rem;padding:10px 0}
+
   .modal{position:fixed;inset:0;background:rgba(6,8,12,.8);z-index:60;display:none;
     align-items:center;justify-content:center;padding:20px}
   .modal.open{display:flex}
@@ -100,6 +118,12 @@
   <div id="grid" class="list">
     <div class="empty">Войди — увидишь все кабинеты, кто зарегистрировался.</div>
   </div>
+
+  <div id="inboxSec" style="display:none">
+    <h2 class="sec-title">Сообщения от людей <span class="cnt" id="inboxCnt">0</span></h2>
+    <p style="color:var(--muted);font-size:.85rem;margin:6px 0 0">Заявки со страницы «Написать мне»: вопросы, предложения и анкеты на план тренировок.</p>
+    <div id="inbox" class="list"><div class="empty-mini">Пока сообщений нет.</div></div>
+  </div>
 </div>
 
 <div class="modal" id="modal">
@@ -131,8 +155,48 @@ function login(){
   const p=document.getElementById('pass').value;
   if(p!==PASS){alert('Нет');return;}
   document.getElementById('login-box').style.display='none';
-  loadRooms();
+  document.getElementById('inboxSec').style.display='block';
+  loadRooms(); loadInbox();
 }
+const INBOX_KEY='svm_inbox_v1';
+function inboxLoad(){ try{ const a=JSON.parse(localStorage.getItem(INBOX_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function inboxSave(a){ try{ localStorage.setItem(INBOX_KEY,JSON.stringify(a)); }catch(e){} }
+function loadInbox(){
+  const box=document.getElementById('inbox'); const list=inboxLoad();
+  document.getElementById('inboxCnt').textContent=list.length;
+  if(list.length===0){ box.innerHTML='<div class="empty-mini">Пока сообщений нет.</div>'; return; }
+  box.innerHTML='';
+  list.forEach(function(m){
+    const c=document.createElement('div'); c.className='msg-card';
+    let planHtml='';
+    if(m.plan){
+      planHtml='<div class="plan-list">'+Object.keys(m.plan).map(k=>'<div><b>'+escH(k)+':</b> '+escH(m.plan[k])+'</div>').join('')+'</div>';
+    }
+    c.innerHTML='<span class="kind '+(m.kind==='План тренировок'?'plan':'')+'">'+escH(m.kind)+'</span>'+
+      '<div class="who">'+escH(m.name)+'</div>'+
+      '<div class="ct">Связь: '+escH(m.contact)+'</div>'+
+      '<div class="dt">'+escH(m.date||'')+'</div>'+planHtml+
+      (m.text?'<div class="txt">'+escH(m.text)+'</div>':'')+
+      '<div class="actions"><button class="btn" onclick="copyMsg(\''+m.id+'\')">Скопировать</button>'+
+      '<button class="btn del" onclick="delMsg(\''+m.id+'\')">Удалить</button></div>';
+    box.appendChild(c);
+  });
+}
+function escH(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function copyMsg(id){
+  const m=inboxLoad().find(x=>x.id===id); if(!m) return;
+  let t='Тема: '+m.kind+'\nИмя: '+m.name+'\nКонтакт: '+m.contact+'\nДата: '+(m.date||'')+'\n';
+  if(m.plan){ t+='\n— Анкета —\n'+Object.keys(m.plan).map(k=>k+': '+m.plan[k]).join('\n')+'\n'; }
+  if(m.text) t+='\n'+m.text;
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>alert('Скопировано')); }
+  else { const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('Скопировано'); }
+}
+function delMsg(id){
+  if(!confirm('Удалить это сообщение?')) return;
+  inboxSave(inboxLoad().filter(x=>x.id!==id));
+  loadInbox();
+}
+window.addEventListener('storage', function(e){ if(e.key===INBOX_KEY && document.getElementById('inboxSec').style.display==='block') loadInbox(); });
 
 function loadRooms(){
   rooms=[];

@@ -69,6 +69,7 @@
       ['Сообщество', 'community.html'],
       ['Кабинет', 'room.html'],
       ['Тренер', 'admin.html'],
+      ['Написать мне', 'narisat.html'],
       ['Об авторе', 'about.html']
     ]}
   ];
