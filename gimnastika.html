@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="logo-svm.jpg">
+<title>Гимнастика на перекладине и брусьях — подтягивания, брусья, выход силой | СВМ</title>
+<meta name="description" content="Гимнастика на перекладине и брусьях: техника подтягиваний и отжиманий на брусьях, как научиться с нуля, нормативы и таблицы, программы 8 недель и 12 недель до выхода силой, разбор ошибок, калькулятор уровня. Сила — это дисциплина.">
+<link rel="canonical" href="https://proxor69.github.io/svm/gimnastika.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="СВМ">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Гимнастика на перекладине и брусьях — СВМ">
+<meta property="og:description" content="Подтягивания, брусья, выход силой: техника, нормативы, программы и калькулятор уровня. Собственный вес — твоя база.">
+<meta property="og:url" content="https://proxor69.github.io/svm/gimnastika.html">
+<meta property="og:image" content="https://proxor69.github.io/svm/img/gym-hero.jpg">
+<style>
+  :root{--bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832;--green:#5bd06f;--red:#ff6b6b;--red2:#b83232;--blue:#5b9bd0;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+
+  h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:30px 0 8px;text-align:center;line-height:1.18;}
+  .lead{color:var(--steel);text-align:center;max-width:760px;margin:0 auto 22px;}
+  .subnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 8px;}
+  .subnav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--steel);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .subnav a:hover{border-color:var(--gold);color:var(--gold);}
+
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin:26px 0 20px;}
+  .hero img{width:100%;height:100%;min-height:240px;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block;box-shadow:0 20px 50px rgba(0,0,0,.45);}
+  .hero-txt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;justify-content:center;}
+  .hero-txt .kick{font-size:.7rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+  .hero-txt p{margin:0 0 10px;color:var(--steel);font-size:.96rem;}
+  .hero-txt b{color:#fff}
+  .hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:.76rem;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--steel);background:var(--panel2);}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px;scroll-margin-top:74px;}
+  .card h2{margin:0 0 8px;font-size:1.35rem;border-left:3px solid var(--gold);padding-left:12px;line-height:1.25;}
+  .card h3{margin:22px 0 8px;font-size:1.08rem;color:#fff;}
+  .card p{margin:0 0 12px;}
+  .card .sub{color:var(--muted);font-size:.9rem;margin:0 0 16px;}
+  .card ul,.card ol{margin:0 0 12px;padding-left:20px;display:grid;gap:6px;}
+  .card li{font-size:.95rem;color:var(--steel);}
+  .card li b{color:#fff}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr;}}
+  .box{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel2);}
+  .box b.t{display:block;color:var(--gold);font-size:.95rem;margin-bottom:4px;}
+  .box span{color:var(--steel);font-size:.9rem;}
+  .box.good{border-color:rgba(91,208,111,.55)}
+  .box.good b.t{color:var(--green)}
+  .box.bad{border-color:rgba(255,107,107,.55)}
+  .box.bad b.t{color:var(--red)}
+
+  .note{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.9rem;color:#fff;margin:16px 0;}
+  .note b{color:var(--gold);}
+  .warn{background:rgba(255,107,107,.07);border:1px solid rgba(255,107,107,.5);border-left:4px solid var(--red);border-radius:10px;padding:14px 18px;font-size:.9rem;color:#fff;margin:16px 0;}
+  .warn b{color:var(--red);}
+
+  .tbl-wrap{overflow-x:auto;margin:14px 0;}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:560px;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--panel2);color:#fff;font-size:.84rem;letter-spacing:.03em;}
+  td b{color:var(--gold)}
+  tr:nth-child(even) td{background:rgba(29,34,43,.45)}
+  .best td{background:rgba(242,200,50,.12)!important;}
+  .best td:first-child{color:var(--gold);font-weight:700}
+
+  .steps{display:grid;gap:10px;counter-reset:st;margin:12px 0}
+  .step{position:relative;padding:14px 16px 14px 54px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);counter-increment:st;}
+  .step::before{content:counter(st);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;color:#111;background:linear-gradient(135deg,var(--gold),#ffd24a);}
+  .step b{display:block;color:#fff;font-size:.97rem;margin-bottom:2px}
+  .step span{color:var(--steel);font-size:.9rem}
+
+  .figgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:14px 0}
+  @media(max-width:720px){.figgrid{grid-template-columns:1fr}}
+  .figgrid figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);}
+  .figgrid img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#0b0e13;display:block}
+  .figgrid figcaption{padding:10px 12px;font-size:.85rem;color:var(--steel)}
+  .figgrid figcaption b{color:#fff;display:block}
+
+  .week{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:16px 18px;margin:12px 0;}
+  .week .wt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .week .wt b{font-size:1.02rem;color:#fff}
+  .week .wt span{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);}
+  .week .wt span.al{color:var(--green);border-color:var(--green)}
+  .week ul{margin:0;padding-left:18px;display:grid;gap:5px}
+  .week li{font-size:.93rem;color:var(--steel)}
+  .week li b{color:#fff}
+  .week .goal{margin:8px 0 0;font-size:.9rem;color:var(--gold)}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+  .tabs button{background:var(--panel2);border:1px solid var(--line);color:var(--steel);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.85rem;cursor:pointer;}
+  .tabs button.on{border-color:var(--gold);color:var(--gold);background:rgba(242,200,50,.1)}
+  .prog-panel{display:none}
+  .prog-panel.show{display:block}
+
+  .calc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px;}
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
+  @media(max-width:720px){.calc-grid{grid-template-columns:1fr}}
+  label{display:block;font-size:.82rem;color:var(--muted);margin:0 0 5px;}
+  input,select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.92rem;}
+  .btn-gold{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;padding:12px 20px;font-weight:800;font-size:.9rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;margin-top:14px;width:100%;}
+  .btn-gold:hover{filter:brightness(1.06);}
+  .result{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:.94rem;line-height:1.6;}
+  .result .lv{font-size:1.5rem;font-weight:900;color:var(--gold);line-height:1.2}
+  .result b{color:var(--gold)}
+  .result .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0}
+  .result .row:last-child{border-bottom:none}
+  .ok{color:var(--green)} .no{color:var(--red)}
+
+  .faq details{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:0 16px;margin-bottom:8px;}
+  .faq summary{cursor:pointer;padding:13px 0;font-weight:700;color:#fff;font-size:.95rem;list-style:none;position:relative;padding-right:26px;}
+  .faq summary::after{content:"+";position:absolute;right:0;top:10px;color:var(--gold);font-size:1.3rem;font-weight:900;}
+  .faq details[open] summary::after{content:"–"}
+  .faq details p{color:var(--steel);font-size:.92rem;padding-bottom:12px;margin:0;}
+
+  .quote{border-left:3px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0;color:#fff;font-style:italic;font-size:1.02rem;}
+  .quote span{display:block;color:var(--muted);font-size:.8rem;font-style:normal;margin-top:4px}
+
+  .related{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .related a{padding:9px 14px;border:1px solid var(--line);border-radius:9px;font-weight:700;font-size:.88rem;color:var(--ink);background:var(--panel2)}
+  .related a:hover{border-color:var(--gold);color:var(--gold)}
+
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="test-sport.html">Тест</a>
+      <a href="bodybuilding.html">Бодибилдинг</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="sy11.html">Рейтинг</a>
+      <a href="geroi.html">Герои</a>
+      <a href="legends.html">Зал Легенд</a>
+      <a href="hockey.html">Хоккей</a>
+      <a href="gimnastika.html" class="now">Турник и брусья</a>
+      <a href="grip.html">Сила хвата</a>
+      <a href="food.html">Питание</a>
+      <a href="results.html">Результаты</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Гимнастика на перекладине и брусьях</h1>
+  <p class="lead">Турник и брусья — самый честный снаряд в мире: никакого «отсидеться», только ты и собственный вес. Здесь всё, чтобы начать с нуля или дойти до выхода силой: техника, таблицы нормативов, программы 8 и 12 недель, разбор ошибок и калькулятор уровня.</p>
+  <div class="subnav">
+    <a href="#why">Зачем</a>
+    <a href="#start">С нуля</a>
+    <a href="#technika">Техника</a>
+    <a href="#exc">Упражнения</a>
+    <a href="#normativy">Нормативы</a>
+    <a href="#prog">Программы</a>
+    <a href="#muscleup">Выход силой</a>
+    <a href="#calc">Калькулятор</a>
+    <a href="#errors">Ошибки</a>
+    <a href="#faq">Вопросы</a>
+  </div>
+
+  <section class="hero">
+    <figure style="margin:0">
+      <img src="img/gym-hero.jpg" alt="Спортсмен выполняет выход силой на перекладине" loading="lazy">
+    </figure>
+    <div class="hero-txt">
+      <span class="kick">СВМ · Собственный вес</span>
+      <p><b>Турник и брусья работают без железа, без зала и без оправданий.</b> Одна перкладина и две жерди дают загрузку спины, груди, трицепсов, плеч и корпуса — только если делать их правильно и регулярно.</p>
+      <p>Гимнастика — это не про физкультуру «для здоровья». Это школа <b>дисциплины</b>: месяц честной работы, и ты видишь цифры, которые растут только от дела, а не от разговоров.</p>
+      <div class="hero-chips">
+        <span class="chip">Подтягивания</span><span class="chip">Отжимания на брусьях</span><span class="chip">Выход силой</span><span class="chip">Хват</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="why">
+    <h2>Зачем турник и брусья, если есть штангa</h2>
+    <p class="sub">Собственный вес — фундамент. Тяжёлые веса без контроля над телом — это башня на песке.</p>
+    <div class="grid2">
+      <div class="box"><b class="t">Турник (перекладина)</b><span>Вертикальная тяга: широчайшие, бицепсы, предплечья, хват, мышцы пресса как стабилизатор. Заменяет верхний блок, но сильнее: вес твой, руки симметричны, корпус работает целиком.</span></div>
+      <div class="box"><b class="t">Брусья</b><span>Жимовой вектор: грудь (нижняя часть и середина), трицепсы, передние дельты. Отжимания на брусьях — базовое движение для моста к жиму и всему силовому.</span></div>
+      <div class="box"><b class="t">Корпус и гимнастический балл</b><span>На каждом элементе работает пресс, поясница и лопатки. Гимнаст переносит силу в координацию — это то, чего не даст никакой тренажёр изолированно.</span></div>
+      <div class="box"><b class="t">Хват и предплечья</b><span>Держаться на перекладине 40–60 секунд и 10 подтягиваний без сорванного хвата — база для гиревого спорта, тяги и скалолазания.</span></div>
+    </div>
+    <div class="note"><b>Связь старого и нового.</b> Старая школа: турник — «король» физподготовки, норматив сдавали все. Новая: научный подход к прогрессии, объёму и восстановлению. Мы берём обе и пробуем на деле.</div>
+  </section>
+
+  <section class="card" id="start">
+    <h2>С нуля: первые шаги, если не получается даже одно подтягивание</h2>
+    <p class="sub">Не умеешь — не проблема. Проблема — стоять перед турником и ничего не делать. Вот лестница, которая работает.</p>
+    <div class="steps">
+      <div class="step"><b>Шаг 1. Австралийские подтягивания (низкая перекладина)</b><span>Ухватись лёжа под углом, тяни грудь к перекладине, лопатки своди к позвоночнику. 3–4 подхода по 8–12 раз. Это учит тягу до того, как тело научится держать свой вес.</span></div>
+      <div class="step"><b>Шаг 2. Негативы</b><span>Встань на подставку/скамью, прими верхнее положение (подбородок над перекладиной) и медленно опускайся 3–5 секунд. 3 подхода по 3–5 раз. Негативы — главный секрет первых подтягиваний.</span></div>
+      <div class="step"><b>Шаг 3. Вис и лопаточные подтягивания</b><span>Просто виси на прямых руках 20–40 секунд, потом подтягивай лопатки вниз (плечи к ушам не поднимай). Это включает широчайшие и учит стабильности на перекладине.</span></div>
+      <div class="step"><b>Шаг 4. Первое подтягивание с помощью резинки</b><span>Резинка под стопами или коленями снимает часть веса. Делай 3 подхода по 5–8 раз с резинкой и 1 подход максимум без — так появится первое чистое повторение.</span></div>
+      <div class="step"><b>Шаг 5. Брусья — от стены</b><span>Если и на брусьях пока тяжело: отжимания от скамьи или стены, затем от пола, затем брусья с резинкой. Хват на брусьях широкий, локти направлены назад, а не в стороны.</span></div>
+    </div>
+    <div class="note"><b>Как часто.</b> 3 раза в неделю с днём отдыха между тренировками. Турник и брусья можно совмещать в одной тренировке: сначала подтягивания, потом брусья, затем кор.</div>
+  </section>
+
+  <section class="card" id="technika">
+    <h2>Техника: как делать, чтобы росла сила и не болели плечи</h2>
+    <p class="sub">Два упражнения — два набора правил. Запомни коротко и держи перед глазами.</p>
+
+    <h3>Подтягивания на перекладине</h3>
+    <ol>
+      <li><b>Хват.</b> Прямой (ладони от себя) — базовый. Уже плеч — больше амплитуда ладоней, шире — меньше. Руки прямые в висе, но локти не выключай в замок.</li>
+      <li><b>Старт из виса.</b> Сначала опусти лопатки, затем тяни локти вниз и к корпусу. Тянись грудью к перекладине, а не подбородком.</li>
+      <li><b>Верхняя точка.</b> Подбородок выше перекладины или грудь к перекладине — в зависимости от варианта. Не раскачивайся и не дёргай ногами (скип — отдельный навык).</li>
+      <li><b>Опускание.</b> Контролируй 2–3 секунды, полная амплитуда: от виса до поднятого корпуса. Полуповторы считаются «на сдачу»: половина амплитуды — половина пользы.</li>
+      <li><b>Дыхание.</b> Выдох на подъёме, вдох на опускании. Держи пресс и ягодицы в тонусе, ноги вместе.</li>
+    </ol>
+
+    <h3>Отжимания на брусьях</h3>
+    <ol>
+      <li><b>Положение.</b> Руки на жердях, плечи чуть вперёд, локти уходят назад, а не в стороны. Грудь развёрнута, взгляд вперёд-вниз.</li>
+      <li><b>Опускание.</b> Опускайся до угла в локтях примерно 90° или чуть ниже, пока плечо не опустится ниже локтя — дальше риск для плеча.</li>
+      <li><b>Подъём.</b> Выжимай вверх, не «прыгая» и не проваливаясь в плечах. В верхней точке тоже держи лопатки низко.</li>
+      <li><b>Разница положений.</b> Корпус чуть наклонён вперёд — больше грудь. Корпус вертикально — больше трицепс.</li>
+      <li><b>Дыхание.</b> Выдох на подъёме, вдох на опускании. Медленно, без пауз в нижней точке (пауза допустима, но не «отдых»).</li>
+    </ol>
+
+    <div class="figgrid">
+      <figure><img src="img/gym-dips.jpg" alt="Техника отжиманий на брусьях: верхнее и нижнее положение, работающие мышцы" loading="lazy"><figcaption><b>Брусья: рабочая механика</b>Верх — руки прямые, низ — локти согнуты, корпус чуть наклонён, грудь работает.</figcaption></figure>
+      <figure><img src="img/gym-muscleup.jpg" alt="Выход силой на перекладине: фазы движения" loading="lazy"><figcaption><b>Выход силой: три фазы</b>Подтягивание → переход кисти на перекладину → выжимание корпуса вверх.</figcaption></figure>
+    </div>
+
+    <div class="warn"><b>Осторожно с плечом.</b> Боль при отжиманиях, хруст в висе, онемение пальцев — сигнал остановиться и снять нагрузку. Разминка 5–10 минут: висы, круги плечами, лопаточные подтягивания. Спина не болит от «борьбы» — она болит от висяния на ligaments.</div>
+  </section>
+
+  <section class="card" id="exc">
+    <h2>Упражнения: арсенал на турнике и брусьях</h2>
+    <p class="sub">От простого к сложному. Начни с первой колонки, добавляй следующую только когда освоишь текущую.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Уровень</th><th>Перекладина</th><th>Брусья</th><th>Корпус / хват</th></tr></thead>
+        <tbody>
+          <tr><td><b>База</b></td><td>Подтягивания прямым хватом · негативы · австралийские подтягивания</td><td>Отжимания на брусьях · отжимания с резинкой</td><td>Вис на время · вис на одной руке (помощь) · подъём коленей в висе</td></tr>
+          <tr><td><b>Средний</b></td><td>Обратный хват · узкий хват · взрывные подтягивания (с отрывом)</td><td>Отжимания на брусьях с весом · брусья «на грудь» с наклоном</td><td>Подъём ног прямыми в висе · угол на брусьях (L-sit) · подтягивания с паузой наверху</td></tr>
+          <tr><td><b>Продвинутый</b></td><td>Выход силой · выход силой с одной рукой (ассист) · подтягивания на одной руке (ассист/негатив)</td><td>Отжимания на брусьях с весом на поясе · брусья на кольцах (если есть) · обратный угол (хомут)</td><td>Подтягивания на полотенце · хват на полотенце · «дворник» ногами · передний/задний рычаг (планш) в упоре</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><b>Скип (перекат) и махи</b> — это не сила, а координация и страховка. Ими займись отдельно, когда есть хотя бы 8–10 чистых подтягиваний. Для начала — чистые подтягивания и брусья без раскачки.</div>
+  </section>
+
+  <section class="card" id="normativy">
+    <h2>Нормативы и ориентиры: с чем сравнивать себя</h2>
+    <p class="sub">Это не официальные ЕВСК-разряды (их сдавать нужно на соревнованиях по правилам), а рабочие ориентиры СВМ. Цифры — средние для здорового мужчины 16–35 лет.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Подтягивания за подход</th><th>Что это значит</th><th>Отжимания на брусьях</th><th>Что это значит</th></tr></thead>
+        <tbody>
+          <tr><td>0–4</td><td>Новичок. Работай над негативами и резинкой</td><td>0–4</td><td>Новичок. Отжимания от пола + резинка</td></tr>
+          <tr><td>5–7</td><td><b>Третий разряд</b> (ориентир)</td><td>5–9</td><td>База заложена</td></tr>
+          <tr><td>8–11</td><td>Хорошая форма</td><td>10–14</td><td>Уверенный средний уровень</td></tr>
+          <tr class="best"><td>12–15</td><td><b>Второй разряд</b> (ориентир)</td><td>15–19</td><td><b>Крепкий результат</b></td></tr>
+          <tr><td>16–20</td><td>Сильный уровень</td><td>20–24</td><td>Сильный уровень</td></tr>
+          <tr><td>21+</td><td><b>Первый разряд</b> (ориентир)</td><td>25+</td><td>Отлично</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Ориентиры для юношей и взрослых (СВМ, неофициально)</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Возрастная группа</th><th>Подтягивания · 3 разряд</th><th>Подтягивания · 2 разряд</th><th>Подтягивания · 1 разряд</th></tr></thead>
+        <tbody>
+          <tr><td>14–15 лет</td><td>6–8</td><td>10–12</td><td>13–15</td></tr>
+          <tr><td>16–17 лет</td><td>8–10</td><td>12–15</td><td>16–19</td></tr>
+          <tr><td>18 лет и старше</td><td>10–12</td><td>15–18</td><td>20+</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><b>Важно.</b> Засчитываются только <b>чистые</b> повторения: полная амплитуда, без раскачки и дёрганья ногами, хват прямой. Если считаешь «на сдачу» — так и говоришь.</div>
+  </section>
+
+  <section class="card" id="prog">
+    <h2>Программы тренировок</h2>
+    <p class="sub">Выбери одну и иди до конца. Всё, что нужно ещё — блокнот или заметки в телефоне, чтобы считать. Программы рассчитаны на 3 тренировки в неделю.</p>
+    <div class="tabs" id="progTabs">
+      <button type="button" class="on" data-p="p8">8 недель: с нуля до 10 подтягиваний</button>
+      <button type="button" data-p="p12">12 недель: выход силой</button>
+      <button type="button" data-p="pod">Подтягивания с весом</button>
+    </div>
+
+    <div class="prog-panel show" id="p8">
+      <div class="note"><b>Цель:</b> от «не умею / мало» до 10 чистых подтягиваний и 12–15 отжиманий на брусьях за 8 недель. Тренировки в понедельник, среду, пятницу.</div>
+      <div class="week"><div class="wt"><b>Неделя 1–2 · базa</b><span>8–12 повторений в работе</span></div><ul><li><b>Подтягивания:</b> 3 подхода: максимум − 2 (если 0 — негативы 3×3–4 с резинкой)</li><li><b>Брусья:</b> 3×6–10 (с резинкой, если тяжело)</li><li><b>Кор:</b> подъём коленей в висе 3×8–12</li><li><b>Хват:</b> вис на перекладине 3×20–30 сек</li></ul><p class="goal">Цель недели: записать своё «дно» — сколько максимум сейчас.</p></div>
+      <div class="week"><div class="wt"><b>Неделя 3–4 · объём</b><span>повторы в подходах</span></div><ul><li><b>Подтягивания:</b> 4 подхода: 60% от максимума (если максимум 5 — по 3)</li><li><b>Брусья:</b> 4×8–12</li><li><b>Кор:</b> подъём ног в висе 3×10</li><li><b>Хват:</b> вис 3×30–40 сек</li></ul><p class="goal">Цель: почувствовать, что объём важнее рекорда. Не гонись за максимумом.</p></div>
+      <div class="week"><div class="wt"><b>Неделя 5–6 · сила</b><span class="al">нагрузка</span></div><ul><li><b>Подтягивания:</b> 4 подхода: максимум − 1</li><li><b>Брусья:</b> 4×10–14</li><li><b>Подтягивания обратным хватом:</b> 2×8–10</li><li><b>Кор:</b> угол на брусьях 3×10–15 сек</li></ul><p class="goal">Цель: подойти к 8–10 подтягиваниям. Отдых между подходами 2–3 минуты.</p></div>
+      <div class="week"><div class="wt"><b>Неделя 7–8 · тест</b><span class="al">финиш</span></div><ul><li><b>Подтягивания:</b> 3 подхода: максимум − 1, в пятницу — тест на максимум</li><li><b>Брусья:</b> 3×12–15</li><li><b>Хват:</b> вис 3×45–60 сек</li></ul><p class="goal">Цель: 10 чистых подтягиваний и 15 отжиманий на брусьях. Запиши результат и сравни с неделей 1.</p></div>
+      <div class="warn"><b>Что делать, если не идёт?</b> Не наращивай объём — добавь негативов и резинку. Срывы графика — норма. Неделя вперёд — это не поражение, а часть плана.</div>
+    </div>
+
+    <div class="prog-panel" id="p12">
+      <div class="note"><b>Цель:</b> выход силой на перекладине за 12 недель. Нужна база: <b>10 чистых подтягиваний</b> и 12–15 отжиманий на брусьях. Если базы нет — сначала программа 8 недель.</div>
+      <div class="week"><div class="wt"><b>Неделя 1–3 · база и взрыв</b><span>объём</span></div><ul><li><b>Подтягивания:</b> 4×6–8, последний подход медленный, с паузой 2 сек наверху</li><li><b>Брусья:</b> 4×10–12</li><li><b>Взрывные подтягивания:</b> 3×5 — тянись так, чтобы грудь поднялась к перекладине</li><li><b>Кор:</b> подъём ног прямыми 3×8–10</li></ul><p class="goal">Цель: подтягиваться «высоко» и быстро.</p></div>
+      <div class="week"><div class="wt"><b>Неделя 4–6 · переход</b><span>навык</span></div><ul><li><b>Выход силой с ассистом (резинка):</b> 4×2–3 — учи трюк: подтянись до груди, переведи кисти, выжми корпус</li><li><b>Подтягивания с паузой:</b> 3×5 (пауза 3 сек наверху)</li><li><b>Брусья:</b> 4×12</li></ul><p class="goal">Цель: понять движение тела в переходе. Делай медленно и без рывка.</p></div>
+      <div class="week"><div class="wt"><b>Неделя 7–9 · сила</b><span class="al">нагрузка</span></div><ul><li><b>Выход силой с ассистом (лёгкая резинка):</b> 5×1–2</li><li><b>Подтягивания «взрывные»:</b> 3×5–6</li><li><b>Брусья:</b> 4×12–15 (можно с весом)</li><li><b>Кор:</b> угол на брусьях 4×15 сек</li></ul><p class="goal">Цель: 1–2 выхода силой с лёгкой резинкой. Подходы короткие, отдых 2–3 мин.</p></div>
+      <div class="week"><div class="wt"><b>Неделя 10–11 · без резинки</b><span class="al">финиш</span></div><ul><li><b>Выход силой:</b> 3×1 без резинки или с минимальной помощью</li><li><b>Подтягивания:</b> 3×8–10</li><li><b>Брусья:</b> 3×12</li></ul><p class="goal">Цель: чистый выход силой без раскачки. Если получается — переходи к повторениям.</p></div>
+      <div class="week"><div class="wt"><b>Неделя 12 · тест</b><span class="al">итог</span></div><ul><li>Разминка, потом <b>3 попытки выхода силой</b> с отдыхом 3–5 мин.</li><li>Запиши видео: оно честнее, чем ощущения.</li></ul><p class="goal">Цель: 1–3 чистых выхода силой. Дальше — выводы и следующая цель.</p></div>
+    </div>
+
+    <div class="prog-panel" id="pod">
+      <div class="note"><b>Цель:</b> подтягивания с дополнительным весом — мост к силовым разрядам. База: 15+ чистых подтягиваний без веса.</div>
+      <ul>
+        <li><b>Как.</b> Пояс с диском (5–10 кг) или жилет. Вес добавляй только после 15 чистых без него.</li>
+        <li><b>Схема.</b> 4–5 подходов по 4–6 повторений с весом, 80–85% от максимума. Прогрессия: +1–2 кг в неделю, если все повторы чистые.</li>
+        <li><b>Восстановление.</b> Тяжёлые подходы раз в 4–5 дней, в остальные дни — лёгкий объём или отдых.</li>
+        <li><b>Запись.</b> Максимум с весом = один подход на пределе. Считай только полный диапазон до подбородка.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" id="muscleup">
+    <h2>Выход силой: путь и ошибки</h2>
+    <p class="sub">Выход силой — не трюк «для гиков», а честный тест на силу и координацию. Вот из чего он собирается.</p>
+    <div class="grid2">
+      <div class="box"><b class="t">Фаза 1 — тяга</b><span>Мощное подтягивание до уровня груди. Нужны взрывные подтягивания и хороший хват.</span></div>
+      <div class="box"><b class="t">Фаза 2 — переход</b><span>Кисти переходят на перекладину, локти идут вверх, корпус наклоняется вперёд. Это самый сложный момент — его отрабатывают с резинкой.</span></div>
+      <div class="box"><b class="t">Фаза 3 — выжимание</b><span>Из нижнего положения на прямые руки: работают грудь, трицепс и плечи. Брусья — лучшая подготовка к этому.</span></div>
+      <div class="box bad"><b class="t">Ошибка</b><span>Рывок ногами и «киппинг». Выход силой — это не раскачка. Сначала чистое движение, потом скорость.</span></div>
+    </div>
+    <div class="quote">«Не гонись за выходом силой. Сначала стань сильным в базе — и выход придёт сам.»<span>Правило СВМ</span></div>
+  </section>
+
+  <section class="card" id="calc">
+    <h2>Калькулятор уровня</h2>
+    <p class="sub">Введи свои максимумы и вес — получишь ориентир по уровню и совет, что делать дальше.</p>
+    <div class="calc">
+      <div class="calc-grid">
+        <div><label for="cPull">Подтягивания (максимум, чистые)</label><input id="cPull" type="number" min="0" max="100" value="8"></div>
+        <div><label for="cDip">Отжимания на брусьях (максимум)</label><input id="cDip" type="number" min="0" max="100" value="10"></div>
+        <div><label for="cHang">Вис на перекладине (сек)</label><input id="cHang" type="number" min="0" max="600" value="40"></div>
+        <div><label for="cAge">Возраст</label><select id="cAge"><option value="u16">до 16 лет</option><option value="16">16–17 лет</option><option value="18" selected>18 лет и старше</option></select></div>
+      </div>
+      <button class="btn-gold" id="cGo" type="button">Рассчитать уровень</button>
+      <div class="result" id="cRes"><b>Введи данные и нажми «Рассчитать уровень».</b></div>
+    </div>
+  </section>
+
+  <section class="card" id="errors">
+    <h2>Частые ошибки новичка</h2>
+    <p class="sub">Большинство прогрессов упирается не в генетику, а в эти семь вещей.</p>
+    <div class="grid2">
+      <div class="box bad"><b class="t">1. Полуамплитуда</b><span>«Считаю» повторения, где локти не разгибаются до конца. Полный диапазон — единственный, что растит силу.</span></div>
+      <div class="box bad"><b class="t">2. Рывок и киппинг</b><span>Дёргаться на перекладине, чтобы «добрать» количество. Это не сила, а иллюзия.</span></div>
+      <div class="box bad"><b class="t">3. Локти в стороны на брусьях</b><span>Разведённые локти грузят плечо. Держи их у корпуса.</span></div>
+      <div class="box bad"><b class="t">4. Нет прогрессии</b><span>Каждый раз делать одно и то же. Постепенно увеличивай объём, вес или технику — иначе плато.</span></div>
+      <div class="box bad"><b class="t">5. Больше — не лучше</b><span>Тренироваться каждый день «на износ» в начале — путь к перегрузке. Отдых — часть плана.</span></div>
+      <div class="box bad"><b class="t">6. Начать с выхода силой</b><span>Без базы это травма и разочарование. Сначала 10 чистых подтягиваний.</span></div>
+    </div>
+    <div class="note"><b>Мини-чеклист перед тренировкой.</b> Разогрелся 5–10 минут → записал план → сделал запланированное → записал результат → поел и поспал.</div>
+  </section>
+
+  <section class="card" id="faq">
+    <h2>Частые вопросы</h2>
+    <div class="faq">
+      <details><summary>Сколько нужно тренироваться, чтобы научиться подтягиваться?</summary><p>С нуля — обычно 6–10 недель регулярных занятий 3 раза в неделю по программе из раздела «Программы». Первое подтягивание чаще всего появляется на 4–8 неделе. Главное — негативы и австралийские подтягивания.</p></details>
+      <details><summary>Можно ли совмещать турник с гирями и штангой?</summary><p>Да, это лучший вариант. Ставь турник и брусья в начало тренировки (как разминку и базу), тяжёлое — после. Не делай тяжёлый жим и брусья в один день «на максимум».</p></details>
+      <details><summary>Болит спина после турника — что делать?</summary><p>Обычно это крепатура мышц спины (норм) после нового объёма. Если боль острая или отдаёт в ногу — остановись и проверь у врача. Контролируй висячее положение: пресс и лопатки в тонусе, а не «тряпкой».</p></details>
+      <details><summary>Чем заменить брусья, если их нет?</summary><p>Отжимания от скамьи/пола, отжимания на кольцах или подоконнике с хорошим хватом. Брусья — лучший вариант, но базовый вектор жима можно держать и без них.</p></details>
+      <details><summary>Когда переходить к выходу силой?</summary><p>Когда стабильно делаешь 10+ чистых подтягиваний и 12–15 отжиманий на брусьях. Раньше — просто больше базы.</p></details>
+      <details><summary>Нужен ли магнезия и перчатки?</summary><p>Магнезия помогает хвату — да. Перчатки не нужны, если нет мозолей; лучше работать над хватом без них. Береги кожу и увлажняй.</p></details>
+    </div>
+    <div class="related">
+      <a href="normativy.html">Нормативы и разряды</a>
+      <a href="grip.html">Сила хвата</a>
+      <a href="test-sport.html">Пройти тест</a>
+      <a href="food.html">Питание</a>
+      <a href="index.html#articles">Все статьи</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · Гимнастика на перекладине и брусьях<br>© 2026 proxor69 · Ориентиры СВМ, не официальные разряды. Перед началом тренировок проконсультируйся с врачом.</div>
+</footer>
+
+<script src="sidebar.js" defer></script>
+<script src="svm-auth.js" defer></script>
+<script src="katya-kb.js" defer></script>
+<script src="katya-ai-config.js" defer></script>
+<script src="katya-chat.js" defer></script>
+<script>
+(function(){
+  /* ---------- вкладки программ ---------- */
+  var tabs=document.querySelectorAll('#progTabs button');
+  tabs.forEach(function(b){
+    b.addEventListener('click',function(){
+      tabs.forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      document.querySelectorAll('.prog-panel').forEach(function(p){p.classList.remove('show');});
+      var el=document.getElementById(b.getAttribute('data-p'));
+      if(el)el.classList.add('show');
+    });
+  });
+
+  /* ---------- калькулятор уровня ---------- */
+  var GOLD='#f2c832', GREEN='#5bd06f', RED='#ff6b6b';
+  function levelOf(pull,age){
+    /* ориентиры: 3 разряд / 2 разряд / 1 разряд */
+    var t = age==='u16' ? [6,10,13] : age==='16' ? [8,12,16] : [10,15,20];
+    if(pull>=t[2]) return {name:'Первый разряд', color:GOLD, idx:3};
+    if(pull>=t[1]) return {name:'Второй разряд', color:GOLD, idx:2};
+    if(pull>=t[0]) return {name:'Третий разряд', color:GOLD, idx:1};
+    return {name:'Новичок', color:'#9aa4b5', idx:0};
+  }
+  function calc(){
+    var pull=Math.max(0,parseInt(document.getElementById('cPull').value,10)||0);
+    var dip=Math.max(0,parseInt(document.getElementById('cDip').value,10)||0);
+    var hang=Math.max(0,parseInt(document.getElementById('cHang').value,10)||0);
+    var age=document.getElementById('cAge').value;
+    var lv=levelOf(pull,age);
+    var bars= dip>=25?'Отлично': dip>=20?'Сильный уровень': dip>=15?'Крепкий результат': dip>=10?'Уверенный средний': dip>=5?'База заложена':'Новичок';
+    var hangTxt= hang>=60?'Крепкий хват': hang>=40?'Нормально': hang>=20?'Слабовато':'Начинай с висов';
+    var advice;
+    if(lv.idx===0) advice='Цель на месяц: одно чистое подтягивание. Негативы 3×3–5, резинка 3×6–8, брусья с резинкой 3×8.';
+    else if(lv.idx===1) advice='Цель: 12–15 подтягиваний. Объём 4×6–8, брусья 4×10–12, вис 3×45 сек.';
+    else if(lv.idx===2) advice='Цель: 20 подтягиваний или выход силой. Программа «12 недель: выход силой» — твой путь.';
+    else advice='Сильный уровень. Работай над подтягиваниями с весом и выходом силой на повторения.';
+    if(dip<8) advice+=' Брусья подтяни: отжимания с резинкой 3×10.';
+    if(hang<30) advice+=' Вис на перекладине 2–3×20–40 сек повысят хват.';
+    document.getElementById('cRes').innerHTML=
+      '<div class="lv">'+lv.name+'</div>'+
+      '<div class="row"><span>Подтягивания (чистые)</span><b>'+pull+'</b></div>'+
+      '<div class="row"><span>Брусья</span><b>'+dip+' — '+bars+'</b></div>'+
+      '<div class="row"><span>Вис</span><b>'+hang+' сек — '+hangTxt+'</b></div>'+
+      '<p style="margin-top:10px"><b>Что делать:</b> '+advice+'</p>';
+  }
+  var go=document.getElementById('cGo');
+  if(go) go.addEventListener('click',calc);
+  calc();
+})();
+</script>
+</body>
+</html>
