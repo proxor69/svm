@@ -67,6 +67,7 @@
       ['Мессенджер «Филин»', 'messenger.html'],
       ['Сообщество', 'community.html'],
       ['Кабинет', 'room.html'],
+      ['Тренер', 'admin.html'],
       ['Об авторе', 'about.html']
     ]}
   ];
