@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="logo-svm.jpg">
-<title>РўСЂРµРЅРµСЂ вЂ” РІСЃРµ РєР°Р±РёРЅРµС‚С‹ В· РЎР’Рњ (svm.ru)</title>
+<title>Тренер — все кабинеты · СВМ (svm.ru)</title>
 <style>
   :root{
-    --bg:#016; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
     --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832; --green:#5bd06f; --red:#ff6b6b;
   }
   *{box-sizing:border-box}
@@ -84,52 +84,52 @@
 
 <div class="wrap">
   <div class="brand">
-    <img src="logo-svm.jpg" alt="РЎР’Рњ (svm.ru) вЂ” РЎРІСЏР·СЊ РЎС‚Р°СЂРѕРіРѕ Рё РќРѕРІРѕРіРѕ">
-    <div><span class="name">РЎР’Рњ В· РўСЂРµРЅРµСЂ</span><span class="sub">Р’СЃРµ РєР°Р±РёРЅРµС‚С‹ В· svm.ru</span></div>
+    <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового">
+    <div><span class="name">СВМ · Тренер</span><span class="sub">Все кабинеты · svm.ru</span></div>
   </div>
 
-  <span class="kicker">РђРґРјРёРЅРєР° РўСЂРµРЅРµСЂР°</span>
-  <h1>Р’СЃРµ РєР°Р±РёРЅРµС‚С‹ РєР»РёРµРЅС‚РѕРІ</h1>
+  <span class="kicker">Админка Тренера</span>
+  <h1>Все кабинеты клиентов</h1>
 
   <div class="login" id="login-box">
-    <label>РџР°СЂРѕР»СЊ РўСЂРµРЅРµСЂР°</label>
-    <input id="pass" type="password" placeholder="РџР°СЂРѕР»СЊ">
-    <button onclick="login()">Р’РѕР№С‚Рё</button>
+    <label>Пароль Тренера</label>
+    <input id="pass" type="password" placeholder="Пароль">
+    <button onclick="login()">Войти</button>
   </div>
 
   <div id="grid" class="list">
-    <div class="empty">Р’РѕР№РґРё вЂ” СѓРІРёРґРёС€СЊ РІСЃРµ РєР°Р±РёРЅРµС‚С‹, РєС‚Рѕ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°Р»СЃСЏ.</div>
+    <div class="empty">Войди — увидишь все кабинеты, кто зарегистрировался.</div>
   </div>
 </div>
 
 <div class="modal" id="modal">
   <div class="doc">
-    <h3 id="m-title">РљР°Р±РёРЅРµС‚</h3>
+    <h3 id="m-title">Кабинет</h3>
     <div id="m-body"></div>
-    <label>РўСЂРµРЅРёСЂРѕРІРєР° РЅР° СЃРµРіРѕРґРЅСЏ (РІС‹Р»РѕР¶РёС‚СЊ РІ РєР°Р±РёРЅРµС‚)</label>
-    <textarea id="m-tod" rows="3" placeholder="Р–РёРј 70Г—5Г—5, С‚СЏРіР° 80Г—5Г—5..."></textarea>
-    <label>РЈСЂРѕРІРµРЅСЊ</label>
+    <label>Тренировка на сегодня (выложить в кабинет)</label>
+    <textarea id="m-tod" rows="3" placeholder="Жим 70×5×5, тяга 80×5×5..."></textarea>
+    <label>Уровень</label>
     <select id="m-tier">
-      <option value="1500">1 500 в‚Ѕ вЂ” РљР°Р±РёРЅРµС‚ + 3 РїРµСЂРµРїРёСЃРєРё/РЅРµРґ</option>
-      <option value="5000">5 000 в‚Ѕ вЂ” РЎРѕРїСЂРѕРІРѕР¶РґРµРЅРёРµ</option>
+      <option value="1500">1 500 ₽ — Кабинет + 3 переписки/нед</option>
+      <option value="5000">5 000 ₽ — Сопровождение</option>
     </select>
     <div class="row">
-      <button onclick="saveClient()">РЎРѕС…СЂР°РЅРёС‚СЊ Рё РІС‹Р»РѕР¶РёС‚СЊ</button>
-      <button class="close" onclick="closeModal()">Р—Р°РєСЂС‹С‚СЊ</button>
+      <button onclick="saveClient()">Сохранить и выложить</button>
+      <button class="close" onclick="closeModal()">Закрыть</button>
     </div>
   </div>
 </div>
 
-<footer>РЎР’Рњ (svm.ru) В· РўСЂРµРЅРµСЂ В· РєР°Р±РёРЅРµС‚С‹ РєР»РёРµРЅС‚РѕРІ вЂ” РЅРµ РґР»СЏ РїСѓР±Р»РёРєР°С†РёРё</footer>
+<footer>СВМ (svm.ru) · Тренер · кабинеты клиентов — не для публикации</footer>
 
 <script>
-const PASS='SvM2026!'; // СЃРјРµРЅРё РїСЂРё СЂРµР°Р»СЊРЅРѕРј РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРё вЂ” СЌС‚Рѕ СЃС‚Р°С‚РёРєР°, РЅРµ Р±СЌРєРµРЅРґ
+const PASS='SvM2026!'; // смени при реальном использовании — это статика, не бэкенд
 const PREFIX='svm_room_';
 let rooms=[]; let current='';
 
 function login(){
   const p=document.getElementById('pass').value;
-  if(p!==PASS){alert('РќРµС‚');return;}
+  if(p!==PASS){alert('Нет');return;}
   document.getElementById('login-box').style.display='none';
   loadRooms();
 }
@@ -147,21 +147,21 @@ function loadRooms(){
 
 function render(){
   const grid=document.getElementById('grid');
-  if(rooms.length===0){grid.innerHTML='<div class="empty">РќРёРєС‚Рѕ РЅРµ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°Р»СЃСЏ. РџРѕРєР° РїСѓСЃС‚Рѕ.</div>';return;}
+  if(rooms.length===0){grid.innerHTML='<div class="empty">Никто не зарегистрировался. Пока пусто.</div>';return;}
   grid.innerHTML='';
   rooms.forEach(r=>{
     const c=document.createElement('div');c.className='card';
-    const tier=r.tier===5000?'5 000 в‚Ѕ вЂ” РЎРѕРїСЂРѕРІРѕР¶РґРµРЅРёРµ':'1 500 в‚Ѕ вЂ” РљР°Р±РёРЅРµС‚ + РїРµСЂРµРїРёСЃРєР°';
+    const tier=r.tier===5000?'5 000 ₽ — Сопровождение':'1 500 ₽ — Кабинет + переписка';
     const streak=r.streak||0;
     const done=(r.log||[]).filter(l=>l.st==='done').length;
-    c.innerHTML=`<div class="who">${r.name||'вЂ”'} (${r.email||'вЂ”'})</div>
-      <div class="when">РїСЂРѕРіСЂР°РјРјР°: ${r.program||'вЂ”'} В· РЅРµРґРµР»СЏ ${r.week||'1'}</div>
+    c.innerHTML=`<div class="who">${r.name||'—'} (${r.email||'—'})</div>
+      <div class="when">программа: ${r.program||'—'} · неделя ${r.week||'1'}</div>
       <div class="tier">${tier}</div>
-      <div class="streak">СЃРµСЂРёСЏ: ${streak} РґРЅ В· СЃРґРµР»Р°РЅРѕ: ${done}</div>
+      <div class="streak">серия: ${streak} дн · сделано: ${done}</div>
       <div class="actions">
-        <button class="btn ok" onclick="openClient('${r.email}')">РћС‚РєСЂС‹С‚СЊ / РІС‹Р»РѕР¶РёС‚СЊ</button>
-        <button class="btn" onclick="markDone('${r.email}')">РћС‚РјРµС‚РёС‚СЊ В«СЃРґРµР»Р°Р»В»</button>
-        <button class="btn del" onclick="delRoom('${r.email}')">РЈРґР°Р»РёС‚СЊ</button>
+        <button class="btn ok" onclick="openClient('${r.email}')">Открыть / выложить</button>
+        <button class="btn" onclick="markDone('${r.email}')">Отметить «сделал»</button>
+        <button class="btn del" onclick="delRoom('${r.email}')">Удалить</button>
       </div>`;
     grid.appendChild(c);
   });
@@ -170,21 +170,21 @@ function render(){
 function openClient(email){
   const r=rooms.find(x=>x.email===email); if(!r)return;
   current=email;
-  document.getElementById('m-title').textContent=r.name||'вЂ”';
+  document.getElementById('m-title').textContent=r.name||'—';
   document.getElementById('m-body').innerHTML=`
     <label>E-mail</label><input id="m-email" value="${r.email||''}">
-    <label>РРјСЏ</label><input id="m-name" value="${r.name||''}">
-    <label>РџСЂРѕРіСЂР°РјРјР°</label><input id="m-prog" value="${r.program||''}">
-    <label>РќРµРґРµР»СЏ</label><input id="m-week" type="number" value="${r.week||1}">
-    <label>РЎРµСЂРёСЏ РґРЅРµР№</label><input id="m-streak" type="number" value="${r.streak||0}">
+    <label>Имя</label><input id="m-name" value="${r.name||''}">
+    <label>Программа</label><input id="m-prog" value="${r.program||''}">
+    <label>Неделя</label><input id="m-week" type="number" value="${r.week||1}">
+    <label>Серия дней</label><input id="m-streak" type="number" value="${r.streak||0}">
     <div class="row">
-      <div><label>Р’РѕР·СЂР°СЃС‚</label><input id="m-age" value="${r.age||''}"></div>
-      <div><label>РџРѕР»</label><select id="m-sex"><option>Рј</option><option>Р¶</option></select></div>
+      <div><label>Возраст</label><input id="m-age" value="${r.age||''}"></div>
+      <div><label>Пол</label><select id="m-sex"><option>м</option><option>ж</option></select></div>
     </div>
-    <label>Р’РµСЃ, РєРі</label><input id="m-weight" value="${r.weight||''}">
-    <label>Р¦РµР»СЊ</label><textarea id="m-goal" rows="2">${r.goal||''}</textarea>
-    <label>РћР±РѕСЂСѓРґРѕРІР°РЅРёРµ</label><textarea id="m-equip" rows="2">${r.equip||''}</textarea>
-    <label>РўСЂР°РІРјС‹</label><textarea id="m-inj" rows="2">${r.inj||''}</textarea>
+    <label>Вес, кг</label><input id="m-weight" value="${r.weight||''}">
+    <label>Цель</label><textarea id="m-goal" rows="2">${r.goal||''}</textarea>
+    <label>Оборудование</label><textarea id="m-equip" rows="2">${r.equip||''}</textarea>
+    <label>Травмы</label><textarea id="m-inj" rows="2">${r.inj||''}</textarea>
   `;
   document.getElementById('m-tod').value=(r.tod&&r.tod.length?r.tod[r.tod.length-1].text:'');
   document.getElementById('m-tier').value=String(r.tier||1500);
@@ -215,7 +215,7 @@ function saveClient(){
 
   localStorage.setItem(PREFIX+current,JSON.stringify(r));
   closeModal(); loadRooms();
-  alert('РЎРѕС…СЂР°РЅРµРЅРѕ Рё РІС‹Р»РѕР¶РµРЅРѕ РІ РєР°Р±РёРЅРµС‚ '+current);
+  alert('Сохранено и выложено в кабинет '+current);
 }
 
 function markDone(email){
@@ -227,8 +227,8 @@ function markDone(email){
   loadRooms();
 }
 
-// ==== РљР°СЂС‚РёРЅРєР° Рє СЃС‚Р°С‚СЊРµ вЂ” РўСЂРµРЅРµСЂ РІСЃС‚Р°РІР»СЏРµС‚ URL, СЃРѕС…СЂР°РЅСЏРµС‚СЃСЏ РІ localStorage ====
-// РљР»СЋС‡: svm_img_<id>. РџРѕС‚РѕРј СЌС‚Сѓ С„СѓРЅРєС†РёСЋ СѓР±РµСЂСѓ.
+// ==== Картинка к статье — Тренер вставляет URL, сохраняется в localStorage ====
+// Ключ: svm_img_<id>. Потом эту функцию уберу.
 function imgKey(p){
   var m=(p.body||'').match(/<img[^>]*src="[^"]*\/(\d+)-/);
   return m?'svm_img_'+m[1]:null;
@@ -248,24 +248,24 @@ function coverOf(p){
   return m?m[1]:'';
 }
 
-// ==== РљРЅРѕРїРєР° В«Р’СЃС‚Р°РІРёС‚СЊ РєР°СЂС‚РёРЅРєСѓВ» вЂ” РІ Р°РґРјРёРЅРєРµ РўСЂРµРЅРµСЂР° (РІРЅРёР·Сѓ, РїРѕРґ СЃРїРёСЃРєРѕРј РєР»РёРµРЅС‚РѕРІ) ====
+// ==== Кнопка «Вставить картинку» — в админке Тренера (внизу, под списком клиентов) ====
 function addImgBtnAdmin(){
   const wrap=document.createElement('div');
   wrap.style.cssText='margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px';
-  wrap.innerHTML=`<input id="img-url" placeholder="URL РєР°СЂС‚РёРЅРєРё Рє СЃС‚Р°С‚СЊРµ (РЅР°РїСЂРёРјРµСЂ https://.../1.jpg)" style="flex:11220px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;font-size:.88rem">
-    <button id="img-save" style="background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:.86rem">РЎРѕС…СЂР°РЅРёС‚СЊ РєР°СЂС‚РёРЅРєСѓ</button>`;
+  wrap.innerHTML=`<input id="img-url" placeholder="URL картинки к статье (например https://.../1.jpg)" style="flex:11220px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;font-size:.88rem">
+    <button id="img-save" style="background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:.86rem">Сохранить картинку</button>`;
   document.querySelector('.main').appendChild(wrap);
   document.getElementById('img-save').addEventListener('click',()=>{
     const url=document.getElementById('img-url').value.trim();
-    if(!url){alert('Р’СЃС‚Р°РІСЊ URL РєР°СЂС‚РёРЅРєРё вЂ” РЅР°РїСЂРёРјРµСЂ https://example.com/1.jpg');return;}
+    if(!url){alert('Вставь URL картинки — например https://example.com/1.jpg');return;}
     POSTS.forEach(p=>{if(!getImg(p))setImg(p,url);});
-    alert('РљР°СЂС‚РёРЅРєР° СЃРѕС…СЂР°РЅРµРЅР° РґР»СЏ РІСЃРµС… СЃС‚Р°С‚РµР№ Р±РµР· СЃРІРѕРµР№. РћР±РЅРѕРІРё index.html вЂ” РєР°СЂС‚РѕС‡РєРё РїРѕРєР°Р¶СѓС‚ РµС‘ (РїРѕРєР° С‚РѕР»СЊРєРѕ РІ СЌС‚РѕРј Р±СЂР°СѓР·РµСЂРµ).');
+    alert('Картинка сохранена для всех статей без своей. Обнови index.html — карточки покажут её (пока только в этом браузере).');
   });
 }
 addImgBtnAdmin();
 
 function delRoom(email){
-  if(!confirm('РЈРґР°Р»РёС‚СЊ РєР°Р±РёРЅРµС‚ '+email+'? Р­С‚Рѕ С‚РѕР»СЊРєРѕ РІ СЌС‚РѕРј Р±СЂР°СѓР·РµСЂРµ РўСЂРµРЅРµСЂР° вЂ” Сѓ РєР»РёРµРЅС‚Р° РґР°РЅРЅС‹Рµ РѕСЃС‚Р°РЅСѓС‚СЃСЏ.'))return;
+  if(!confirm('Удалить кабинет '+email+'? Это только в этом браузере Тренера — у клиента данные останутся.'))return;
   localStorage.removeItem(PREFIX+email);
   loadRooms();
 }

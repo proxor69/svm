@@ -8,7 +8,7 @@
 <meta name="description" content="Личный кабинет участника СВМ.">
 <style>
   :root{
-    --bg:#016; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
     --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --accent:#c9d1de;
     --metal:#d0d6df; --burn:#b7bfca; --gold:#f2c832; --green:#5bd06f; --red:#ff6b6b;
   }
@@ -25,7 +25,7 @@
     background:linear-gradient(180deg,rgba(14,17,22,.75),rgba(14,17,22,.92))}
   .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 
-  /* РђРЅРёРјР°С†РёСЏ РІС…РѕРґР° вЂ” Р±РѕРіР°С‡Рµ, С‡РµРј РЅР° РіР»Р°РІРЅРѕР№ */
+  /* Анимация входа — богаче, чем на главной */
   @keyframes rise{0%{opacity:0;transform:translateY(22px)}100%{opacity:1;transform:none}}
   @keyframes goldPulse{0%,100%{box-shadow:0 0 0 0 rgba(242,200,50,.35)}50%{box-shadow:0 0 22px 4px rgba(242,200,50,.55)}}
   @keyframes barFill{0%{width:0}100%{width:var(--bar)}}
@@ -35,7 +35,7 @@
   .cab{display:grid;grid-template-columns:260px 1fr;gap:22px;padding:26px 0 60px}
   @media (max-width:820px){.cab{grid-template-columns:1fr}}
 
-  /* РЎР°Р№РґР±Р°СЂ вЂ” РєР°СЂС‚РѕС‡РєР° РєР»РёРµРЅС‚Р° */
+  /* Сайдбар — карточка клиента */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
     animation:rise .7s both;position:relative;overflow:hidden}
   .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
@@ -51,10 +51,10 @@
     border-radius:9px;padding:9px 14px;cursor:pointer;font-size:.85rem;width:100%;text-align:left}
   .logout:hover{color:#fff;border-color:var(--steel)}
 
-  /* РћСЃРЅРѕРІРЅР°СЏ РєРѕР»РѕРЅРєР° */
+  /* Основная колонка */
   .main{display:flex;flex-direction:column;gap:22px}
 
-  /* РџСЂРѕРіСЂРµСЃСЃ-Р±Р°СЂ РЅРµРґРµР»Рё вЂ” СЃ Р°РЅРёРјР°С†РёРµР№ Р·Р°РїРѕР»РЅРµРЅРёСЏ */
+  /* Прогресс-бар недели — с анимацией заполнения */
   .week{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
     animation:rise .7s .1s both}
   .week h3{margin:0 0 14px;font-size:1.05rem}
@@ -63,14 +63,14 @@
     border-radius:999px;width:0;animation:barFill 1.2s .4s both, goldPulse 3s ease-in-out infinite}
   .week .nums{display:flex;justify-content:space-between;margin-top:8px;font-size:.78rem;color:var(--muted)}
 
-  /* РћРіРѕРЅСЊ СЃРµСЂРёРё вЂ” Р°РЅРёРјР°С†РёСЏ РїР»Р°РјРµРЅРё */
+  /* Огонь серии — анимация пламени */
   .streak{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;
     animation:rise .7s .2s both;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
   .flame{font-size:2.4rem;animation:flame .9s ease-in-out infinite;filter:drop-shadow(0 4px 12px rgba(242,200,50,.4))}
   .streak .big{font-size:2rem;font-weight:900;font-family:"Arial Black",Impact,sans-serif}
   .streak .lab{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
 
-  /* Р“СЂР°С„РёРє РІРµСЃРѕРІ вЂ” РїСЂРѕСЃС‚РѕР№, Р±РµР· Р±РёР±Р»РёРѕС‚РµРє */
+  /* График весов — простой, без библиотек */
   .graph{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
     animation:rise .7s .3s both}
   .graph h3{margin:0 0 14px;font-size:1.05rem}
@@ -81,7 +81,7 @@
   .chart .bar.w{background:var(--gold)}
   .chart .lbl{font-size:.68rem;color:var(--muted)}
 
-  /* РўСЂРµРЅРёСЂРѕРІРєР° РґРЅСЏ */
+  /* Тренировка дня */
   .tod{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
     animation:rise .7s .4s both}
   .tod h3{margin:0 0 12px;font-size:1.05rem}
@@ -92,7 +92,7 @@
   .tod .done:hover{color:#fff;border-color:var(--steel)}
   .tod .done.ok{border-color:var(--green);color:var(--green);background:rgba(91,208,111,.08)}
 
-  /* РџСѓР±Р»РёРєР°С†РёСЏ СЂРµР·СѓР»СЊС‚Р°С‚Р° */
+  /* Публикация результата */
   .pub{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
     animation:rise .7s .5s both}
   .pub h3{margin:0 0 12px;font-size:1.05rem}
@@ -104,11 +104,11 @@
   .pub button:hover{filter:brightness(1.05)}
   .pub .hint{color:var(--muted);font-size:.8rem;margin-top:8px}
 
-  /* Р§РµРєР±РѕРєСЃ СЃРѕРіР»Р°СЃРёСЏ */
+  /* Чекбокс согласия */
   .agree{display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:.85rem;color:var(--steel)}
   .agree input{margin-top:3px}
 
-  /* РџСѓР»СЊСЃ РІС‹РїРѕР»РЅРµРЅРёСЏ вЂ” РјР°Р»РµРЅСЊРєР°СЏ Р°РЅРёРјР°С†РёСЏ */
+  /* Пульс выполнения — маленькая анимация */
   .pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);
     animation:pulse 1.6s ease-in-out infinite;margin-right:8px}
   @keyframes pulse{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.25)}}
@@ -137,91 +137,91 @@
 <div class="wrap">
   <div class="cab">
 
-    <!-- РЎР°Р№РґР±Р°СЂ вЂ” РєС‚Рѕ РІРѕС€С‘Р» -->
+    <!-- Сайдбар — кто вошёл -->
     <aside class="card" id="side">
-      <h2 id="side-name">вЂ”</h2>
-      <div class="sub">Р›РёС‡РЅС‹Р№ РєР°Р±РёРЅРµС‚ В· РЎР’Рњ (svm.ru)</div>
+      <h2 id="side-name">—</h2>
+      <div class="sub">Личный кабинет · СВМ (svm.ru)</div>
 
-      <div class="field"><b>E-mail:</b><div class="val" id="side-email">вЂ”</div></div>
-      <div class="field"><b>РЈСЂРѕРІРµРЅСЊ:</b><div class="val" id="side-tier">500 в‚Ѕ вЂ” РџСЂРѕРіСЂР°РјРјР°</div></div>
-      <div class="field"><b>РќРµРґРµР»СЏ:</b><div class="val" id="side-week">вЂ”</div></div>
-      <div class="field"><b>РЎРµСЂРёСЏ РґРЅРµР№:</b><div class="val" id="side-streak">0</div></div>
+      <div class="field"><b>E-mail:</b><div class="val" id="side-email">—</div></div>
+      <div class="field"><b>Уровень:</b><div class="val" id="side-tier">500 ₽ — Программа</div></div>
+      <div class="field"><b>Неделя:</b><div class="val" id="side-week">—</div></div>
+      <div class="field"><b>Серия дней:</b><div class="val" id="side-streak">0</div></div>
 
-      <button class="logout" onclick="logout()">Р’С‹Р№С‚Рё</button>
+      <button class="logout" onclick="logout()">Выйти</button>
     </aside>
 
-    <!-- РћСЃРЅРѕРІРЅР°СЏ РєРѕР»РѕРЅРєР° -->
+    <!-- Основная колонка -->
     <main class="main">
 
-      <!-- РџСЂРѕРіСЂРµСЃСЃ РЅРµРґРµР»Рё -->
+      <!-- Прогресс недели -->
       <section class="week">
-        <h3>РќРµРґРµР»СЏ <span id="w-num">1</span> вЂ” РІС‹РїРѕР»РЅРµРЅРёРµ</h3>
+        <h3>Неделя <span id="w-num">1</span> — выполнение</h3>
         <div class="bar"><i id="w-bar"></i></div>
-        <div class="nums"><span id="w-done">0 РёР·7</span><span id="w-pct">0%</span></div>
+        <div class="nums"><span id="w-done">0 из7</span><span id="w-pct">0%</span></div>
       </section>
 
-      <!-- РћРіРѕРЅСЊ СЃРµСЂРёРё -->
+      <!-- Огонь серии -->
       <section class="streak">
-        <span class="flame">рџ”Ґ</span>
+        <span class="flame">🔥</span>
         <div>
           <div class="big" id="streak-num">0</div>
-          <div class="lab">РґРЅРµР№ РїРѕРґСЂСЏРґ</div>
+          <div class="lab">дней подряд</div>
         </div>
-        <div style="flex:1 1260px;color:var(--muted);font-size:.85rem" id="streak-msg">РћС‚РјРµС‡Р°Р№ РєР°Р¶РґС‹Р№ РґРµРЅСЊ вЂ” РѕРіРѕРЅСЊ РЅРµ РіР°СЃРЅРµС‚.</div>
+        <div style="flex:1 1 260px;color:var(--muted);font-size:.85rem" id="streak-msg">Отмечай каждый день — огонь не гаснет.</div>
       </section>
 
-      <!-- Р“СЂР°С„РёРє РІРµСЃРѕРІ -->
+      <!-- График весов -->
       <section class="graph">
-        <h3>Р’РµСЃ (РєРі) вЂ” РїРѕСЃР»РµРґРЅРёРµ 7 С‚СЂРµРЅРёСЂРѕРІРѕРє</h3>
+        <h3>Вес (кг) — последние 7 тренировок</h3>
         <div class="chart" id="chart"></div>
       </section>
 
-      <!-- РўСЂРµРЅРёСЂРѕРІРєР° РґРЅСЏ -->
+      <!-- Тренировка дня -->
       <section class="tod">
-        <h3>РўСЂРµРЅРёСЂРѕРІРєР° РЅР° СЃРµРіРѕРґРЅСЏ</h3>
+        <h3>Тренировка на сегодня</h3>
         <ul id="tod-list"></ul>
         <div>
-          <button class="done" onclick="markDay('done')">РЎРґРµР»Р°Р»</button>
-          <button class="done" onclick="markDay('partial')">Р§Р°СЃС‚РёС‡РЅРѕ</button>
-          <button class="done" onclick="markDay('no')">РќРµ СЃРґРµР»Р°Р»</button>
+          <button class="done" onclick="markDay('done')">Сделал</button>
+          <button class="done" onclick="markDay('partial')">Частично</button>
+          <button class="done" onclick="markDay('no')">Не сделал</button>
         </div>
       </section>
 
-      <!-- РџСѓР±Р»РёРєР°С†РёСЏ СЂРµР·СѓР»СЊС‚Р°С‚Р° -->
+      <!-- Публикация результата -->
       <section class="pub">
-        <h3>РћРїСѓР±Р»РёРєРѕРІР°С‚СЊ СЂРµР·СѓР»СЊС‚Р°С‚ РЅР° svm.ru</h3>
+        <h3>Опубликовать результат на svm.ru</h3>
         <div class="row">
-          <input type="text" id="pub-text" placeholder="РќР°РїСЂРёРјРµСЂ:100 РєРі Г—5 вЂ” РЅРµРґРµР»СЏ 3">
-          <button onclick="publish()">РћРїСѓР±Р»РёРєРѕРІР°С‚СЊ</button>
+          <input type="text" id="pub-text" placeholder="Например:100 кг ×5 — неделя 3">
+          <button onclick="publish()">Опубликовать</button>
         </div>
         <label class="agree">
           <input type="checkbox" id="pub-ok">
-          <span>Р Р°Р·СЂРµС€Р°СЋ РїРѕРєР°Р·Р°С‚СЊ РјРѕР№ СЂРµР·СѓР»СЊС‚Р°С‚ РЅР° СЃР°Р№С‚Рµ (РЅРёРє + СѓРїСЂР°Р¶РЅРµРЅРёРµ + РІРµСЃ). Р‘РµР· С„Р°РјРёР»РёРё, e-mail, РІРµСЃР° С‚РµР»Р° Рё С‚СЂР°РІРј.</span>
+          <span>Разрешаю показать мой результат на сайте (ник + упражнение + вес). Без фамилии, e-mail, веса тела и травм.</span>
         </label>
-        <div class="hint">Р‘РµР· РіР°Р»РѕС‡РєРё вЂ” РЅРёРіРґРµ РЅРµ РїРѕРєР°Р·С‹РІР°РµС‚СЃСЏ. РЎРЅСЏС‚СЊ РїСѓР±Р»РёРєР°С†РёСЋ РјРѕР¶РЅРѕ РІ Р»СЋР±РѕР№ РјРѕРјРµРЅС‚ вЂ” РєРЅРѕРїРєР° В«РЎРєСЂС‹С‚СЊВ» РїРѕСЏРІРёС‚СЃСЏ РїРѕСЃР»Рµ РїСѓР±Р»РёРєР°С†РёРё.</div>
+        <div class="hint">Без галочки — нигде не показывается. Снять публикацию можно в любой момент — кнопка «Скрыть» появится после публикации.</div>
       </section>
 
     </main>
   </div>
 </div>
 
-<footer>РЎР’Рњ (svm.ru) В· РЎРІСЏР·СЊ РЎС‚Р°СЂРѕРіРѕ Рё РќРѕРІРѕРіРѕ В· РєР°Р±РёРЅРµС‚ РєР»РёРµРЅС‚Р°</footer>
+<footer>СВМ (svm.ru) · Связь Старого и Нового · кабинет клиента</footer>
 
 <script src="api.js"></script>
 <script>
-// ==== Р”Р°РЅРЅС‹Рµ РєР»РёРµРЅС‚Р° вЂ” РІ localStorage (РўСЂРµРЅРµСЂ РЅРµ РІРёРґРёС‚ РїР°СЂРѕР»СЊ) ====
+// ==== Данные клиента — в localStorage (Тренер не видит пароль) ====
 const KEY='svm_room';
 let room=JSON.parse(localStorage.getItem(KEY)||'{}');
 
 function save(){localStorage.setItem(KEY,JSON.stringify(room));}
 
-// ==== Р’С…РѕРґ (СѓРїСЂРѕС‰С‘РЅРЅРѕ вЂ” e-mail РєР°Рє Р»РѕРіРёРЅ, РїР°СЂРѕР»СЊ С…СЂР°РЅРёРј РІ Р±СЂР°СѓР·РµСЂРµ) ====
+// ==== Вход (упрощённо — e-mail как логин, пароль храним в браузере) ====
 function enter(){
-  const email=prompt('E-mail (Р»РѕРіРёРЅ):')||'';
-  const pass=prompt('РџР°СЂРѕР»СЊ (РїСЂРёРґСѓРјР°Р№С‚Рµ, С…СЂР°РЅРёС‚СЃСЏ С‚РѕР»СЊРєРѕ РІ СЌС‚РѕРј Р±СЂР°СѓР·РµСЂРµ):')||'';
-  const code=prompt('РљРѕРґ РєРѕРјРЅР°С‚С‹ (РўСЂРµРЅРµСЂ РґР°Р» РІ РјРµСЃСЃРµРЅРґР¶РµСЂРµ вЂ” РћР‘РЇР—РђРўР•Р›Р¬РќРћ, РёРЅР°С‡Рµ РўСЂРµРЅРµСЂ РЅРµ СѓРІРёРґРёС‚):')||'';
+  const email=prompt('E-mail (логин):')||'';
+  const pass=prompt('Пароль (придумайте, хранится только в этом браузере):')||'';
+  const code=prompt('Код комнаты (Тренер дал в мессенджере — ОБЯЗАТЕЛЬНО, иначе Тренер не увидит):')||'';
   if(!email) return;
-  if(!code){alert('Р‘РµР· РєРѕРґР° РєРѕРјРЅР°С‚С‹ РўСЂРµРЅРµСЂ РЅРµ СѓРІРёРґРёС‚ С‚РІРѕР№ РєР°Р±РёРЅРµС‚. РЎРїСЂРѕСЃРё РєРѕРґ Сѓ РўСЂРµРЅРµСЂР°.');return;}
+  if(!code){alert('Без кода комнаты Тренер не увидит твой кабинет. Спроси код у Тренера.');return;}
   room.email=email;
   room.pass=pass;
   room.code=code.trim();
@@ -234,7 +234,7 @@ function enter(){
   room.tier=room.tier||1500;
   room.qa=room.qa||[];
   save();
-  // РџРёС€РµРј РІ rooms.json РЅР° GitHub вЂ” С‡С‚РѕР±С‹ РўСЂРµРЅРµСЂ РІРёРґРµР» СЌС‚РѕС‚ РєР°Р±РёРЅРµС‚ СЃ Р»СЋР±РѕРіРѕ СѓСЃС‚СЂРѕР№СЃС‚РІР°
+  // Пишем в rooms.json на GitHub — чтобы Тренер видел этот кабинет с любого устройства
   if(typeof writeRoom==='function'){
     writeRoom(email,room).catch(()=>{});
   }
@@ -242,13 +242,13 @@ function enter(){
 }
 
 function logout(){
-  if(confirm('Р’С‹Р№С‚Рё РёР· РєР°Р±РёРЅРµС‚Р°? Р”Р°РЅРЅС‹Рµ РѕСЃС‚Р°РЅСѓС‚СЃСЏ РІ СЌС‚РѕРј Р±СЂР°СѓР·РµСЂРµ.')){
+  if(confirm('Выйти из кабинета? Данные останутся в этом браузере.')){
     localStorage.removeItem(KEY);
     location.reload();
   }
 }
 
-// ==== РћС‚РјРµС‚РєР° РґРЅСЏ ====
+// ==== Отметка дня ====
 function markDay(st){
   const today=new Date().toISOString().slice(0,10);
   room.log=room.log||[];
@@ -261,38 +261,38 @@ function markDay(st){
   save(); render();
 }
 
-// ==== РџСѓР±Р»РёРєР°С†РёСЏ РЈР‘Р РђРќРђ СЃ СѓСЂРѕРІРЅСЏ 2 (1500) вЂ” РЅР° СЃР°Р№С‚Рµ РµС‘ РЅРµС‚.
-// РўСЂРµРЅРµСЂ РјРѕР¶РµС‚ РїРѕРєР°Р·Р°С‚СЊ СЂРµР·СѓР»СЊС‚Р°С‚ РІСЂСѓС‡РЅСѓСЋ (results.html), РЅРѕ Сѓ РєР»РёРµРЅС‚Р° РєРЅРѕРїРєРё РЅРµС‚.
+// ==== Публикация УБРАНА с уровня 2 (1500) — на сайте её нет.
+// Тренер может показать результат вручную (results.html), но у клиента кнопки нет.
 function publish(){
-  alert('РќР° СѓСЂРѕРІРЅРµ 1500 в‚Ѕ РїСѓР±Р»РёРєР°С†РёРё РЅР° СЃР°Р№С‚ РЅРµС‚. РўСЂРµРЅРµСЂ РјРѕР¶РµС‚ РїРѕРєР°Р·Р°С‚СЊ СЂРµР·СѓР»СЊС‚Р°С‚ РІСЂСѓС‡РЅСѓСЋ вЂ” РЅРѕ РєРЅРѕРїРѕРє Сѓ РєР»РёРµРЅС‚Р° РЅРµС‚.');
+  alert('На уровне 1500 ₽ публикации на сайт нет. Тренер может показать результат вручную — но кнопок у клиента нет.');
 }
 
-// ==== Р РµРЅРґРµСЂ ====
+// ==== Рендер ====
 function render(){
-  document.getElementById('side-name').textContent=room.name||'вЂ”';
-  document.getElementById('side-email').textContent=room.email||'вЂ”';
-  document.getElementById('side-prog').textContent=room.program||'Р‘Р°Р·РѕРІР°СЏ (4 РЅРµРґРµР»Рё)';
+  document.getElementById('side-name').textContent=room.name||'—';
+  document.getElementById('side-email').textContent=room.email||'—';
+  document.getElementById('side-prog').textContent=room.program||'Базовая (4 недели)';
   document.getElementById('side-week').textContent=room.week||'1';
   document.getElementById('side-streak').textContent=room.streak||0;
 
-  // РќРµРґРµР»СЏ
+  // Неделя
   const done=(room.log||[]).filter(l=>l.st==='done').length;
   const pct=Math.min(100,Math.round(done/7*100));
   document.getElementById('w-num').textContent=room.week||'1';
-  document.getElementById('w-done').textContent=done+' РёР· 7';
+  document.getElementById('w-done').textContent=done+' из 7';
   document.getElementById('w-pct').textContent=pct+'%';
   const bar=document.getElementById('w-bar');
   bar.style.setProperty('--bar',pct+'%');
   bar.style.width=pct+'%';
 
-  // РћРіРѕРЅСЊ
+  // Огонь
   document.getElementById('streak-num').textContent=room.streak||0;
   document.getElementById('streak-msg').textContent=
-    (room.streak||0)>=7 ? 'рџ”Ґ РћРіРѕРЅСЊ РіРѕСЂРёС‚ вЂ” РІС‚РѕСЂР°СЏ РЅРµРґРµР»СЏ РїРѕРґСЂСЏРґ!' :
-    (room.streak||0)>=3 ? 'РќРµРїР»РѕС…Р°СЏ СЃРµСЂРёСЏ вЂ” РЅРµ РѕСЃС‚Р°РЅР°РІР»РёРІР°Р№СЃСЏ.' :
-    'РћС‚РјРµС‡Р°Р№ РєР°Р¶РґС‹Р№ РґРµРЅСЊ вЂ” РѕРіРѕРЅСЊ РЅРµ РіР°СЃРЅРµС‚.';
+    (room.streak||0)>=7 ? '🔥 Огонь горит — вторая неделя подряд!' :
+    (room.streak||0)>=3 ? 'Неплохая серия — не останавливайся.' :
+    'Отмечай каждый день — огонь не гаснет.';
 
-  // Р“СЂР°С„РёРє
+  // График
   const w=room.weights||[];
   const chart=document.getElementById('chart');
   chart.innerHTML='';
@@ -301,63 +301,63 @@ function render(){
     const d=document.createElement('div');d.className='day';
     const b=document.createElement('div');b.className='bar w';
     b.style.height=(max?Math.max(4,v/max*130):4)+'px';
-    const l=document.createElement('div');l.className='lbl';l.textContent='Р”'+(i+1);
+    const l=document.createElement('div');l.className='lbl';l.textContent='Д'+(i+1);
     d.appendChild(b);d.appendChild(l);chart.appendChild(d);
   });
 
-  // РўСЂРµРЅРёСЂРѕРІРєР° РґРЅСЏ (РїСЂРёРјРµСЂ вЂ” РўСЂРµРЅРµСЂ Р·Р°РјРµРЅРёС‚ РІ localStorage)
-  const tod=['Р–РёРј Р»С‘Р¶Р° 70 РєРі Г— 5Г—5','РўСЏРіР°80 РєРі Г— 5Г—5','РџСЂРёСЃРµРґ90 РєРі Г— 5Г—5','РџРѕРґС‚СЏРіРёРІР°РЅРёСЏ 3Г—8','РџР»Р°РЅРєР° 3Г—45 СЃ'];
+  // Тренировка дня (пример — Тренер заменит в localStorage)
+  const tod=['Жим лёжа 70 кг × 5×5','Тяга80 кг × 5×5','Присед90 кг × 5×5','Подтягивания 3×8','Планка 3×45 с'];
   const ul=document.getElementById('tod-list');
   ul.innerHTML='';
   tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
 }
 
-// ==== РЈСЂРѕРІРµРЅСЊ РґРѕСЃС‚СѓРїР° (РёР· localStorage, СЃС‚Р°РІРёС‚ РўСЂРµРЅРµСЂ РїСЂРё СЂРµРіРёСЃС‚СЂР°С†РёРё) ====
-//1500 вЂ” РєР°Р±РёРЅРµС‚ + 3 РїРµСЂРµРїРёСЃРєРё/РЅРµРґ (РїСѓР±Р»РёРєР°С†РёРё РЅР° СЃР°Р№С‚Рµ РќР•Рў)
-//5000 вЂ” +СЃРѕРїСЂРѕРІРѕР¶РґРµРЅРёРµ РїРѕ РїРµСЂРµРїРёСЃРєРµ (РЅРµ С„РёР·РёС‡РµСЃРєРё), СѓСЂРѕРІРµРЅСЊ РІРёРґРµРЅ РІ РєР°Р±РёРЅРµС‚Рµ
+// ==== Уровень доступа (из localStorage, ставит Тренер при регистрации) ====
+//1500 — кабинет + 3 переписки/нед (публикации на сайте НЕТ)
+//5000 — +сопровождение по переписке (не физически), уровень виден в кабинете
 room.tier=room.tier||1500;
-room.qa=room.qa||[]; // РІРѕРїСЂРѕСЃС‹ РљР»РёРµРЅС‚Р° (РЅРµ С‡Р°С‰Рµ 3/РЅРµРґ)
+room.qa=room.qa||[]; // вопросы Клиента (не чаще 3/нед)
 
-// ==== РћРіСЂР°РЅРёС‡РµРЅРёРµ РїРµСЂРµРїРёСЃРєРё: РЅРµ С‡Р°С‰Рµ 3 СЂР°Р· РІ РЅРµРґРµР»СЋ ====
+// ==== Ограничение переписки: не чаще 3 раз в неделю ====
 function askQ(){
-  if(room.tier<1000){alert('РџРµСЂРµРїРёСЃРєР° вЂ” С‚РѕР»СЊРєРѕ РЅР° СѓСЂРѕРІРЅРµ 2 (1000в‚Ѕ) Рё 3 (5000в‚Ѕ).');return;}
-  const q=prompt('Р’РѕРїСЂРѕСЃ РўСЂРµРЅРµСЂСѓ (1 СЃРѕРѕР±С‰РµРЅРёРµ):')||'';
+  if(room.tier<1000){alert('Переписка — только на уровне 2 (1000₽) и 3 (5000₽).');return;}
+  const q=prompt('Вопрос Тренеру (1 сообщение):')||'';
   if(!q)return;
   const week=new Date().toISOString().slice(0,10);
   const thisWeek=(room.qa||[]).filter(x=>x.week===week).length;
-  if(thisWeek>=3){alert('Р›РёРјРёС‚ 3 СЃРѕРѕР±С‰РµРЅРёСЏ РІ РЅРµРґРµР»СЋ РёСЃС‡РµСЂРїР°РЅ. РџРµСЂРµРЅРѕСЃРёРј РЅР° СЃР»РµРґСѓСЋС‰СѓСЋ РЅРµРґРµР»СЋ.');return;}
+  if(thisWeek>=3){alert('Лимит 3 сообщения в неделю исчерпан. Переносим на следующую неделю.');return;}
   room.qa=room.qa||[];
   room.qa.push({week:week,q:q,ans:'',date:new Date().toISOString().slice(0,10)});
   save();
-  alert('РћС‚РїСЂР°РІР»РµРЅРѕ. РўСЂРµРЅРµСЂ РѕС‚РІРµС‚РёС‚ РІ РєР°Р±РёРЅРµС‚Рµ РІ С‚РµС‡РµРЅРёРµ 24 С‡.');
+  alert('Отправлено. Тренер ответит в кабинете в течение 24 ч.');
 }
 
-// ==== РџСѓР±Р»РёРєР°С†РёСЏ (С‚РѕР»СЊРєРѕ СѓСЂРѕРІРµРЅСЊ 1000 Рё5000) ====
+// ==== Публикация (только уровень 1000 и5000) ====
 function publish(){
-  if(room.tier<1000){alert('РџСѓР±Р»РёРєР°С†РёСЏ РЅР° СЃР°Р№С‚ вЂ” С‚РѕР»СЊРєРѕ РЅР° СѓСЂРѕРІРЅРµ 2 (1000в‚Ѕ) Рё 3 (5000в‚Ѕ).');return;}
+  if(room.tier<1000){alert('Публикация на сайт — только на уровне 2 (1000₽) и 3 (5000₽).');return;}
   const txt=document.getElementById('pub-text').value.trim();
   const ok=document.getElementById('pub-ok').checked;
-  if(!txt){alert('РќР°РїРёС€Рё СЂРµР·СѓР»СЊС‚Р°С‚ вЂ” РЅР°РїСЂРёРјРµСЂ В«100 РєРі Г— 5 вЂ” РЅРµРґРµР»СЏ 3В»');return;}
-  if(!ok){alert('РџРѕСЃС‚Р°РІСЊ РіР°Р»РѕС‡РєСѓ В«Р Р°Р·СЂРµС€Р°СЋ РїРѕРєР°Р·Р°С‚СЊ РјРѕР№ СЂРµР·СѓР»СЊС‚Р°С‚ РЅР° СЃР°Р№С‚РµВ» вЂ” РёРЅР°С‡Рµ РЅРёРіРґРµ РЅРµ РїРѕСЏРІРёС‚СЃСЏ.');return;}
+  if(!txt){alert('Напиши результат — например «100 кг × 5 — неделя 3»');return;}
+  if(!ok){alert('Поставь галочку «Разрешаю показать мой результат на сайте» — иначе нигде не появится.');return;}
   room.published=room.published||[];
   room.published.push({text:txt,date:new Date().toISOString().slice(0,10),hidden:false});
   save();
   document.getElementById('pub-text').value='';
   document.getElementById('pub-ok').checked=false;
-  alert('РћРїСѓР±Р»РёРєРѕРІР°РЅРѕ. РўСЂРµРЅРµСЂ РїРµСЂРµРЅРµСЃС‘С‚ РЅР° СЃР°Р№С‚ РІСЂСѓС‡РЅСѓСЋ (results.html). РљРЅРѕРїРѕРє Сѓ РєР»РёРµРЅС‚Р° РЅРµС‚.');
+  alert('Опубликовано. Тренер перенесёт на сайт вручную (results.html). Кнопок у клиента нет.');
 }
 
-// ==== Р РµРЅРґРµСЂ вЂ” РґРѕР±Р°РІРёС‚СЊ СѓСЂРѕРІРµРЅСЊ Рё РєРЅРѕРїРєСѓ В«Р’РѕРїСЂРѕСЃ РўСЂРµРЅРµСЂСѓВ» ====
+// ==== Рендер — добавить уровень и кнопку «Вопрос Тренеру» ====
 function render(){
-  document.getElementById('side-name').textContent=room.name||'вЂ”';
-  document.getElementById('side-email').textContent=room.email||'вЂ”';
-  document.getElementById('side-prog').textContent=room.program||'Р‘Р°Р·РѕРІР°СЏ (4 РЅРµРґРµР»Рё)';
+  document.getElementById('side-name').textContent=room.name||'—';
+  document.getElementById('side-email').textContent=room.email||'—';
+  document.getElementById('side-prog').textContent=room.program||'Базовая (4 недели)';
   document.getElementById('side-week').textContent=room.week||'1';
   document.getElementById('side-streak').textContent=room.streak||0;
   document.getElementById('side-tier').textContent=
-    room.tier===5000?'5 000 в‚Ѕ вЂ” РЎРѕРїСЂРѕРІРѕР¶РґРµРЅРёРµ':room.tier===1000?'1 000 в‚Ѕ вЂ” РџСЂРѕРіСЂР°РјРјР°+СЃР°Р№С‚+РїРµСЂРµРїРёСЃРєР°':'500 в‚Ѕ вЂ” РџСЂРѕРіСЂР°РјРјР°';
+    room.tier===5000?'5 000 ₽ — Сопровождение':room.tier===1000?'1 000 ₽ — Программа+сайт+переписка':'500 ₽ — Программа';
 
-  // РљРЅРѕРїРєР° В«Р’РѕРїСЂРѕСЃ РўСЂРµРЅРµСЂСѓВ» вЂ” С‚РѕР»СЊРєРѕ СѓСЂРѕРІРµРЅСЊ2 Рё 3
+  // Кнопка «Вопрос Тренеру» — только уровень2 и 3
   const qaBtn=document.getElementById('qa-btn');
   if(room.tier>=1000){
     qaBtn.style.display='inline-block';
@@ -365,7 +365,7 @@ function render(){
     qaBtn.style.display='none';
   }
 
-  // Р‘Р»РѕРє РїСѓР±Р»РёРєР°С†РёРё вЂ” С‚РѕР»СЊРєРѕ СѓСЂРѕРІРµРЅСЊ2 Рё 3
+  // Блок публикации — только уровень2 и 3
   const pubBlock=document.getElementById('pub-block');
   if(room.tier>=1000){
     pubBlock.style.display='';
@@ -373,24 +373,24 @@ function render(){
     pubBlock.style.display='none';
   }
 
-  // РќРµРґРµР»СЏ
+  // Неделя
   const done=(room.log||[]).filter(l=>l.st==='done').length;
   const pct=Math.min(100,Math.round(done/7*100));
   document.getElementById('w-num').textContent=room.week||'1';
-  document.getElementById('w-done').textContent=done+' РёР· 7';
+  document.getElementById('w-done').textContent=done+' из 7';
   document.getElementById('w-pct').textContent=pct+'%';
   const bar=document.getElementById('w-bar');
   bar.style.setProperty('--bar',pct+'%');
   bar.style.width=pct+'%';
 
-  // РћРіРѕРЅСЊ
+  // Огонь
   document.getElementById('streak-num').textContent=room.streak||0;
   document.getElementById('streak-msg').textContent=
-    (room.streak||0)>=7 ? 'рџ”Ґ РћРіРѕРЅСЊ РіРѕСЂРёС‚ вЂ” РІС‚РѕСЂР°СЏ РЅРµРґРµР»СЏ РїРѕРґСЂСЏРґ!' :
-    (room.streak||0)>=3 ? 'РќРµРїР»РѕС…Р°СЏ СЃРµСЂРёСЏ вЂ” РЅРµ РѕСЃС‚Р°РЅР°РІР»РёРІР°Р№СЃСЏ.' :
-    'РћС‚РјРµС‡Р°Р№ РєР°Р¶РґС‹Р№ РґРµРЅСЊ вЂ” РѕРіРѕРЅСЊ РЅРµ РіР°СЃРЅРµС‚.';
+    (room.streak||0)>=7 ? '🔥 Огонь горит — вторая неделя подряд!' :
+    (room.streak||0)>=3 ? 'Неплохая серия — не останавливайся.' :
+    'Отмечай каждый день — огонь не гаснет.';
 
-  // Р“СЂР°С„РёРє
+  // График
   const w=room.weights||[];
   const chart=document.getElementById('chart');
   chart.innerHTML='';
@@ -399,19 +399,19 @@ function render(){
     const d=document.createElement('div');d.className='day';
     const b=document.createElement('div');b.className='bar w';
     b.style.height=(max?Math.max(4,v/max*130):4)+'px';
-    const l=document.createElement('div');l.className='lbl';l.textContent='Р”'+(i+1);
+    const l=document.createElement('div');l.className='lbl';l.textContent='Д'+(i+1);
     d.appendChild(b);d.appendChild(l);chart.appendChild(d);
   });
 
-  // РўСЂРµРЅРёСЂРѕРІРєР° РґРЅСЏ (РїСЂРёРјРµСЂ вЂ” РўСЂРµРЅРµСЂ Р·Р°РјРµРЅРёС‚ РІ localStorage)
-  const tod=['Р–РёРј Р»С‘Р¶Р° 70 РєРі Г— 5Г—5','РўСЏРіР°80 РєРі Г— 5Г—5','РџСЂРёСЃРµРґ90 РєРі Г— 5Г—5','РџРѕРґС‚СЏРіРёРІР°РЅРёСЏ 3Г—8','РџР»Р°РЅРєР° 3Г—45 СЃ'];
+  // Тренировка дня (пример — Тренер заменит в localStorage)
+  const tod=['Жим лёжа 70 кг × 5×5','Тяга80 кг × 5×5','Присед90 кг × 5×5','Подтягивания 3×8','Планка 3×45 с'];
   const ul=document.getElementById('tod-list');
   ul.innerHTML='';
   tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
 }
 
-// ==== РљР°СЂС‚РёРЅРєР° Рє СЃС‚Р°С‚СЊРµ вЂ” РўСЂРµРЅРµСЂ/РљР»РёРµРЅС‚ РІСЃС‚Р°РІР»СЏРµС‚ URL, СЃРѕС…СЂР°РЅСЏРµС‚СЃСЏ РІ localStorage ====
-// РљР»СЋС‡: svm_img_<id> (id РёР· РёРјРµРЅРё С„Р°Р№Р»Р° img/NN-....webp). РџРѕС‚РѕРј СЌС‚Сѓ С„СѓРЅРєС†РёСЋ СѓР±РµСЂСѓ.
+// ==== Картинка к статье — Тренер/Клиент вставляет URL, сохраняется в localStorage ====
+// Ключ: svm_img_<id> (id из имени файла img/NN-....webp). Потом эту функцию уберу.
 function imgKey(p){
   var m=(p.body||'').match(/<img[^>]*src="[^"]*\/(\d+)-/);
   return m?'svm_img_'+m[1]:null;
@@ -431,24 +431,24 @@ function coverOf(p){
   return m?m[1]:'';
 }
 
-// ==== РљРЅРѕРїРєР° В«Р’СЃС‚Р°РІРёС‚СЊ РєР°СЂС‚РёРЅРєСѓВ» вЂ” РІ РєР°Р±РёРЅРµС‚Рµ РєР»РёРµРЅС‚Р° (РІРЅРёР·Сѓ, РїРѕРґ С‚СЂРµРЅРёСЂРѕРІРєРѕР№ РґРЅСЏ) ====
+// ==== Кнопка «Вставить картинку» — в кабинете клиента (внизу, под тренировкой дня) ====
 function addImgBtn(){
   const wrap=document.createElement('div');
   wrap.style.cssText='margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
-  wrap.innerHTML=`<input id="img-url" placeholder="URL РєР°СЂС‚РёРЅРєРё Рє СЃС‚Р°С‚СЊРµ (РЅР°РїСЂРёРјРµСЂ https://.../1.jpg)" style="flex:11220px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:.85rem">
-    <button id="img-save" style="background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:.82rem">РЎРѕС…СЂР°РЅРёС‚СЊ РєР°СЂС‚РёРЅРєСѓ</button>`;
+  wrap.innerHTML=`<input id="img-url" placeholder="URL картинки к статье (например https://.../1.jpg)" style="flex:11220px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:.85rem">
+    <button id="img-save" style="background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:.82rem">Сохранить картинку</button>`;
   document.querySelector('.tod').appendChild(wrap);
   document.getElementById('img-save').addEventListener('click',()=>{
     const url=document.getElementById('img-url').value.trim();
-    if(!url){alert('Р’СЃС‚Р°РІСЊ URL РєР°СЂС‚РёРЅРєРё вЂ” РЅР°РїСЂРёРјРµСЂ https://example.com/1.jpg');return;}
-    // СЃРѕС…СЂР°РЅСЏРµРј РґР»СЏ Р’РЎР•РҐ СЃС‚Р°С‚РµР№, Сѓ РєРѕС‚РѕСЂС‹С… РїРѕРєР° РЅРµС‚ СЃРІРѕРµР№ РєР°СЂС‚РёРЅРєРё вЂ” РїРѕС‚РѕРј СѓР±РµСЂСѓ
+    if(!url){alert('Вставь URL картинки — например https://example.com/1.jpg');return;}
+    // сохраняем для ВСЕХ статей, у которых пока нет своей картинки — потом уберу
     POSTS.forEach(p=>{if(!getImg(p))setImg(p,url);});
-    alert('РљР°СЂС‚РёРЅРєР° СЃРѕС…СЂР°РЅРµРЅР°. РћР±РЅРѕРІРё СЃС‚СЂР°РЅРёС†Сѓ вЂ” РєР°СЂС‚РѕС‡РєРё СЃС‚Р°С‚РµР№ РїРѕРєР°Р¶СѓС‚ РµС‘ (РїРѕРєР° С‚РѕР»СЊРєРѕ РІ СЌС‚РѕРј Р±СЂР°СѓР·РµСЂРµ).');
+    alert('Картинка сохранена. Обнови страницу — карточки статей покажут её (пока только в этом браузере).');
   });
 }
 addImgBtn();
 
-// ==== РЎС‚Р°СЂС‚ (Р±РµР· Р°РґРјРёРЅРєРё Сѓ РєР»РёРµРЅС‚Р°; СѓСЂРѕРІРµРЅСЊ СЃС‚Р°РІРёС‚ РўСЂРµРЅРµСЂ) ====
+// ==== Старт (без админки у клиента; уровень ставит Тренер) ====
 if(!room.email){ enter(); } else { render(); }
 </script>
 <script src="sidebar.js" defer></script>
