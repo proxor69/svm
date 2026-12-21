@@ -1,14 +1,18 @@
 // Настройки ИИ-слоя для Кати.
-// Понадобится, только если хочешь, чтобы Катя отвечала через нейросеть, а не только по базе сайта.
+// Пока поля пустые — Катя отвечает только по базе сайта (katya-kb.js).
 //
-// Вариант 1 (рекомендуется): прокси-функция Supabase Edge Function.
-//   URL: <SUPABASE_URL>/functions/v1/katya (разворачивается по инструкции supabase/functions/katya/README.md).
-//   Ключ нейросети хранится в секретах Supabase и не виден посетителям.
-// Вариант 2 (проще, но ключ виден в коде страницы): прямой OpenAI-совместимый endpoint + ключ.
+// Вариант 1 (проще всего): OpenRouter по ключу. Ключ виден в коде страницы — для маленького сайта
+// это допустимо, если ключ бесплатный и с лимитами. Получить ключ: https://openrouter.ai/keys
+// (можно войти через GitHub). Бесплатная модель, например: meta-llama/llama-3.3-70b-instruct:free
 window.KATYA_AI = {
-  proxy: "",            // например "https://krjrbrhiwdtdlztsiydg.supabase.co/functions/v1/katya"
-  endpoint: "",         // например "https://api.groq.com/openai/v1/chat/completions"
-  key: "",              // API-ключ (только для Варианта 2)
-  model: "",            // например "llama-3.3-70b-versatile" (для Варианта 2)
-  proxyHeaders: {}      // доп. заголовки для прокси (например, apikey)
+  proxy: "",            // URL прокси-функции Supabase Edge Function (вариант с секретным ключом на сервере)
+  endpoint: "",         // например "https://openrouter.ai/api/v1/chat/completions"
+  key: "",              // сюда вставь ключ OpenRouter (sk-or-v1-...)
+  model: "",            // например "meta-llama/llama-3.3-70b-instruct:free"
+  proxyHeaders: {}      // доп. заголовки для прокси (обычно не нужны)
 };
+
+// Вариант 2 (ключ спрятан на сервере): Supabase Edge Function.
+// Как развернуть — см. supabase/functions/katya/README.md.
+// Потом впиши URL функции в proxy, например:
+// proxy: "https://<твой-проект>.supabase.co/functions/v1/katya"
