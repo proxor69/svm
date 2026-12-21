@@ -47,6 +47,7 @@
     { title: 'Главное', items: [
       ['Главная', 'index.html'],
       ['О движении', 'index.html#manifesto'],
+      ['Силачи всего мира', 'silachi.html'],
       ['Статьи', 'index.html#articles'],
       ['Тест', 'test-sport.html']
     ]},

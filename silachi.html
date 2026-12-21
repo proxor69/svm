@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Силачи всего мира — движение СВМ: сила из всех школ и дисциплин</title>
+<meta name="description" content="Силачи всего мира — движение СВМ за возвращение настоящей силы: гиря, турник, штанга, собственный вес, старые силачи и современные методики. Без догм и без мишуры.">
+<meta name="author" content="Прохор Закс — автор движения «Силачи всего мира»">
+<style>
+  :root{--bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+
+  h1{font-size:clamp(1.8rem,4.4vw,2.8rem);margin:34px 0 8px;text-align:center;line-height:1.15;}
+  .lead{color:var(--steel);text-align:center;max-width:700px;margin:0 auto 26px;font-size:1.04rem;}
+
+  .manifesto{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:24px 26px;margin:0 0 24px;font-size:1.05rem;}
+  .manifesto p{margin:0 0 12px}
+  .manifesto p:last-child{margin:0}
+  .manifesto .big{font-size:1.22rem;font-weight:800;line-height:1.4}
+  .manifesto .gold{color:var(--gold)}
+
+  h2{font-size:1.35rem;margin:34px 0 12px;border-left:3px solid var(--gold);padding-left:12px;line-height:1.25;}
+  .sub{color:var(--muted);font-size:.92rem;margin:0 0 16px;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .card .ico{font-size:1.5rem;display:block;margin-bottom:6px}
+  .card b{display:block;font-size:1.02rem;margin-bottom:4px}
+  .card span{color:var(--steel);font-size:.9rem}
+
+  .principles{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+  .principles li{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--steel);font-size:.95rem}
+  .principles b{color:#fff}
+
+  .quote{background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:22px 26px;margin:28px 0;text-align:center;}
+  .quote p{margin:0;font-size:1.25rem;font-weight:700;font-style:italic;color:#fff}
+  .quote span{display:block;margin-top:8px;color:var(--gold);font-size:.85rem;letter-spacing:.08em}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.split{grid-template-columns:1fr}}
+  .split .card h3{margin:0 0 6px;font-size:1.05rem;color:var(--gold)}
+  .split .card p{margin:0;color:var(--steel);font-size:.93rem}
+
+  .cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:28px 0 8px}
+  .cta a{display:inline-block;padding:12px 20px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:.92rem}
+  .cta a.solid{background:var(--gold);color:#111}
+  .cta a:hover{filter:brightness(1.07)}
+
+  .note{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.9rem;color:#fff;margin:18px 0;}
+  .note b{color:var(--gold);}
+
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+</style>
+<link rel="icon" type="image/png" sizes="256x256" href="favicon-256.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://proxor69.github.io/svm/silachi.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="СВМ">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Силачи всего мира — движение СВМ">
+<meta property="og:description" content="Движение за возвращение настоящей силы, которую мы собираем из всех школ и дисциплин — и опыт, проверенный годами.">
+<meta property="og:url" content="https://proxor69.github.io/svm/silachi.html">
+<meta property="og:image" content="https://proxor69.github.io/svm/img/og-svm.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="СВМ — сила — это дисциплина">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Силачи всего мира — движение СВМ">
+<meta name="twitter:description" content="Движение за возвращение настоящей силы, которую мы собираем из всех школ и дисциплин.">
+<meta name="twitter:image" content="https://proxor69.github.io/svm/img/og-svm.jpg">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="bodybuilding.html">Бодибилдинг</a>
+      <a href="gimnastika.html">Турник и брусья</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="grip.html">Сила хвата</a>
+      <a href="food.html">Питание</a>
+      <a href="silachi.html" class="now">Силачи мира</a>
+      <a href="about.html">Об авторе</a>
+      <a href="narisat.html">Написать мне</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Силачи всего мира</h1>
+  <p class="lead">Движение СВМ за возвращение настоящей силы — которая строится из всех школ и дисциплин, а не выбирает сторону.</p>
+
+  <div class="manifesto">
+    <p class="big">Сила не имеет границ, национальностей и одной правильной школы.</p>
+    <p>«Силачи всего мира» — движение за возвращение настоящей силы. Мы собираем её из всех школ и дисциплин: из старой школы и новых методик, из гири, штанги, турника, собственного веса и характера.</p>
+    <p>Мы не приверженцы ни старой, ни новой школы. У каждой есть своя уникальность, свой опыт, проверенный годами, и свои результаты.</p>
+    <p class="gold">Сила — это не догма. Это путь, который каждый проходит по-своему.</p>
+  </div>
+
+  <h2>Наши принципы</h2>
+  <ul class="principles">
+    <li><b>Не делим силу на «правильную» и «неправильную».</b> Старая школа, новая школа, спорт, гири, штанга, турник, собственный вес — у каждой есть своя уникальность.</li>
+    <li><b>Опыт важнее ярлыков.</b> Мы уважаем каждую школу, которая даёт результат, проверенный годами.</li>
+    <li><b>Показываем, а не навязываем.</b> Рассказываем о том, что работает, — и о том, что лично близко нам, — без давления и догм.</li>
+    <li><b>Спорт — это сплочённость.</b> Мы за то, чтобы уважать выбор других и честно признавать достижения, а не строить всё вокруг одной идеи.</li>
+    <li><b>Связь старого и нового.</b> СВМ — это Связь Старого и Нового: традиция плюс прогресс, без мишуры.</li>
+  </ul>
+
+  <h2>Что мы собираем</h2>
+  <div class="grid">
+    <div class="card"><span class="ico">🔥</span><b>Опыт силачей прошлого</b><span>Что делали старые силачи, какие приёмы работали и почему — без легенд и мифов.</span></div>
+    <div class="card"><span class="ico">🏋️</span><b>Современные методики</b><span>Прогрессия, периодизация, техника, питание — то, что даёт результат сегодня.</span></div>
+    <div class="card"><span class="ico">🧲</span><b>Все дисциплины силы</b><span>Гиря, штанга, турник, брусья, собственный вес, сила хвата — выбирай своё.</span></div>
+    <div class="card"><span class="ico">🌍</span><b>Люди со всего мира</b><span>Силачи из разных стран и времён: их истории, принципы и достижения.</span></div>
+    <div class="card"><span class="ico">📚</span><b>Знания без догм</b><span>Разбираем, что работает, а что нет, — со ссылками на практику и опыт.</span></div>
+    <div class="card"><span class="ico">💪</span><b>Силу характера</b><span>Дисциплина каждый день — главный мускул, который тренируется вместе с телом.</span></div>
+  </div>
+
+  <h2>Где мы показываем силу</h2>
+  <div class="split">
+    <div class="card">
+      <h3>Статья и разбор</h3>
+      <p>Техника упражнений, программы, нормативы, история и мифы. Статьи выходят на сайте и складываются в библиотеку силы.</p>
+    </div>
+    <div class="card">
+      <h3>Личный путь автора</h3>
+      <p>Прохор Закс делится тем, что проверяет на себе: свои тренировки, ошибки и выводы — без чужих рекламных обещаний.</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Только начало.</b> Движение растёт с 2026 года. Впереди — тренировки, видео и новые разборы. Присоединяйся к пути.
+  </div>
+
+  <div class="cta">
+    <a class="solid" href="index.html#manifesto">Начать с манифеста СВМ</a>
+    <a href="narisat.html">Написать мне</a>
+    <a href="about.html">Об авторе</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Подход, а не разговор. Дисциплина каждый день.<br>
+    СВМ — Связь Старого и Нового · движение и сайт статей<br>
+    © 2026 <b>Прохор Закс</b> · Все тексты и материалы защищены.
+    Статьи на основе Русской Википедии — <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+    <a href="https://github.com/proxor69/svm-site" target="_blank" rel="noopener">Исходный код на GitHub</a></div>
+</footer>
+
+<script src="sidebar.js" defer></script>
+<script src="svm-auth.js" defer></script>
+<script src="katya-kb.js" defer></script>
+<script src="katya-ai-config.js?v=20261221" defer></script>
+<script src="katya-chat.js?v=20261221" defer></script>
+<script src="share.js?v=20261221" defer></script>
+</body>
+</html>
