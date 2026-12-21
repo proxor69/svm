@@ -60,6 +60,7 @@
       ['Зал Легенд', 'legends.html'],
       ['Хоккей', 'hockey.html'],
       ['Турник и брусья', 'gimnastika.html'],
+      ['Хитрости золотой эры', 'hitr.html'],
       ['Видео', 'aliom.html'],
       ['Результаты', 'results.html'],
       ['Проверка разряда по ЕВСК', 'evsk-check.html']
