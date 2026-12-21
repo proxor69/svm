@@ -1,3 +1,4 @@
+# IndexNow (ключ подтверждения лежит в корне сайта: b046bbe9c2b0923a19299b93991d2b86.txt)
 User-agent: *
 Allow: /
 
