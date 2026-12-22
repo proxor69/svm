@@ -143,7 +143,8 @@
       <div class="sub">Личный кабинет · СВМ (svm.ru)</div>
 
       <div class="field"><b>E-mail:</b><div class="val" id="side-email">—</div></div>
-      <div class="field"><b>Уровень:</b><div class="val" id="side-tier">500 ₽ — Программа</div></div>
+      <div class="field"><b>Уровень:</b><div class="val" id="side-tier">Бесплатный аккаунт</div></div>
+      <div class="field"><b>Программа:</b><div class="val" id="side-prog">—</div></div>
       <div class="field"><b>Неделя:</b><div class="val" id="side-week">—</div></div>
       <div class="field"><b>Серия дней:</b><div class="val" id="side-streak">0</div></div>
 
@@ -180,7 +181,7 @@
       <section class="tod">
         <h3>Тренировка на сегодня</h3>
         <ul id="tod-list"></ul>
-        <div>
+        <div id="tod-btns">
           <button class="done" onclick="markDay('done')">Сделал</button>
           <button class="done" onclick="markDay('partial')">Частично</button>
           <button class="done" onclick="markDay('no')">Не сделал</button>
@@ -188,7 +189,7 @@
       </section>
 
       <!-- Публикация результата -->
-      <section class="pub">
+      <section class="pub" id="pub-block">
         <h3>Опубликовать результат на svm.ru</h3>
         <div class="row">
           <input type="text" id="pub-text" placeholder="Например:100 кг ×5 — неделя 3">
@@ -215,8 +216,13 @@ let room=JSON.parse(localStorage.getItem(KEY)||'{}');
 
 function save(){localStorage.setItem(KEY,JSON.stringify(room));}
 
-// ==== Вход (упрощённо — e-mail как логин, пароль храним в браузере) ====
+// ==== Вход без аккаунта сайта (упрощённо — e-mail как логин, пароль храним в браузере) ====
 function enter(){
+  if(window.SVMAuth&&SVMAuth.open){
+    const go=confirm('Кабинет открывается по аккаунту сайта. Создать аккаунт или войти?');
+    if(go) SVMAuth.open('login');
+    return;
+  }
   const email=prompt('E-mail (логин):')||'';
   const pass=prompt('Пароль (придумайте, хранится только в этом браузере):')||'';
   const code=prompt('Код комнаты (Тренер дал в мессенджере — ОБЯЗАТЕЛЬНО, иначе Тренер не увидит):')||'';
@@ -231,7 +237,7 @@ function enter(){
   room.log=room.log||[];
   room.weights=room.weights||[];
   room.published=room.published||[];
-  room.tier=room.tier||1500;
+  room.tier=Number(room.tier)||1500;
   room.qa=room.qa||[];
   save();
   // Пишем в rooms.json на GitHub — чтобы Тренер видел этот кабинет с любого устройства
@@ -242,8 +248,9 @@ function enter(){
 }
 
 function logout(){
-  if(confirm('Выйти из кабинета? Данные останутся в этом браузере.')){
+  if(confirm('Выйти из аккаунта и кабинета?')){
     localStorage.removeItem(KEY);
+    try{ if(window.SVMAuth&&SVMAuth.logout) SVMAuth.logout(); }catch(e){}
     location.reload();
   }
 }
@@ -261,61 +268,11 @@ function markDay(st){
   save(); render();
 }
 
-// ==== Публикация УБРАНА с уровня 2 (1500) — на сайте её нет.
-// Тренер может показать результат вручную (results.html), но у клиента кнопки нет.
-function publish(){
-  alert('На уровне 1500 ₽ публикации на сайт нет. Тренер может показать результат вручную — но кнопок у клиента нет.');
-}
-
-// ==== Рендер ====
-function render(){
-  document.getElementById('side-name').textContent=room.name||'—';
-  document.getElementById('side-email').textContent=room.email||'—';
-  document.getElementById('side-prog').textContent=room.program||'Базовая (4 недели)';
-  document.getElementById('side-week').textContent=room.week||'1';
-  document.getElementById('side-streak').textContent=room.streak||0;
-
-  // Неделя
-  const done=(room.log||[]).filter(l=>l.st==='done').length;
-  const pct=Math.min(100,Math.round(done/7*100));
-  document.getElementById('w-num').textContent=room.week||'1';
-  document.getElementById('w-done').textContent=done+' из 7';
-  document.getElementById('w-pct').textContent=pct+'%';
-  const bar=document.getElementById('w-bar');
-  bar.style.setProperty('--bar',pct+'%');
-  bar.style.width=pct+'%';
-
-  // Огонь
-  document.getElementById('streak-num').textContent=room.streak||0;
-  document.getElementById('streak-msg').textContent=
-    (room.streak||0)>=7 ? '🔥 Огонь горит — вторая неделя подряд!' :
-    (room.streak||0)>=3 ? 'Неплохая серия — не останавливайся.' :
-    'Отмечай каждый день — огонь не гаснет.';
-
-  // График
-  const w=room.weights||[];
-  const chart=document.getElementById('chart');
-  chart.innerHTML='';
-  const max=Math.max(...w,1);
-  w.slice(-7).forEach((v,i)=>{
-    const d=document.createElement('div');d.className='day';
-    const b=document.createElement('div');b.className='bar w';
-    b.style.height=(max?Math.max(4,v/max*130):4)+'px';
-    const l=document.createElement('div');l.className='lbl';l.textContent='Д'+(i+1);
-    d.appendChild(b);d.appendChild(l);chart.appendChild(d);
-  });
-
-  // Тренировка дня (пример — Тренер заменит в localStorage)
-  const tod=['Жим лёжа 70 кг × 5×5','Тяга80 кг × 5×5','Присед90 кг × 5×5','Подтягивания 3×8','Планка 3×45 с'];
-  const ul=document.getElementById('tod-list');
-  ul.innerHTML='';
-  tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
-}
-
 // ==== Уровень доступа (из localStorage, ставит Тренер при регистрации) ====
+//0 — бесплатный аккаунт сайта (программа не назначена)
 //1500 — кабинет + 3 переписки/нед (публикации на сайте НЕТ)
 //5000 — +сопровождение по переписке (не физически), уровень виден в кабинете
-room.tier=room.tier||1500;
+room.tier=Number(room.tier)||0;
 room.qa=room.qa||[]; // вопросы Клиента (не чаще 3/нед)
 
 // ==== Ограничение переписки: не чаще 3 раз в неделю ====
@@ -347,54 +304,46 @@ function publish(){
   alert('Опубликовано. Тренер перенесёт на сайт вручную (results.html). Кнопок у клиента нет.');
 }
 
-// ==== Рендер — добавить уровень и кнопку «Вопрос Тренеру» ====
+// ==== Рендер кабинета ====
 function render(){
-  document.getElementById('side-name').textContent=room.name||'—';
-  document.getElementById('side-email').textContent=room.email||'—';
-  document.getElementById('side-prog').textContent=room.program||'Базовая (4 недели)';
-  document.getElementById('side-week').textContent=room.week||'1';
-  document.getElementById('side-streak').textContent=room.streak||0;
-  document.getElementById('side-tier').textContent=
-    room.tier===5000?'5 000 ₽ — Сопровождение':room.tier===1000?'1 000 ₽ — Программа+сайт+переписка':'500 ₽ — Программа';
+  const $=function(id){return document.getElementById(id);};
+  const tier=Number(room.tier)||0;
+  const paid=tier>=1000;
 
-  // Кнопка «Вопрос Тренеру» — только уровень2 и 3
-  const qaBtn=document.getElementById('qa-btn');
-  if(room.tier>=1000){
-    qaBtn.style.display='inline-block';
-  } else {
-    qaBtn.style.display='none';
-  }
+  $('side-name').textContent=room.name||'—';
+  $('side-email').textContent=room.email||'—';
+  if($('side-prog')) $('side-prog').textContent=room.program||(paid?'Базовая (4 недели)':'не назначена');
+  $('side-week').textContent=room.week||'1';
+  $('side-streak').textContent=room.streak||0;
+  $('side-tier').textContent=
+    tier>=5000?'5 000 ₽ — Сопровождение':paid?'1 500 ₽ — Кабинет + переписка':'Бесплатный аккаунт';
 
-  // Блок публикации — только уровень2 и 3
-  const pubBlock=document.getElementById('pub-block');
-  if(room.tier>=1000){
-    pubBlock.style.display='';
-  } else {
-    pubBlock.style.display='none';
-  }
+  // Публикация результата и переписка — только на платных уровнях
+  if($('pub-block')) $('pub-block').style.display=paid?'':'none';
+  if($('tod-btns')) $('tod-btns').style.display=paid?'':'none';
 
   // Неделя
   const done=(room.log||[]).filter(l=>l.st==='done').length;
   const pct=Math.min(100,Math.round(done/7*100));
-  document.getElementById('w-num').textContent=room.week||'1';
-  document.getElementById('w-done').textContent=done+' из 7';
-  document.getElementById('w-pct').textContent=pct+'%';
-  const bar=document.getElementById('w-bar');
+  $('w-num').textContent=room.week||'1';
+  $('w-done').textContent=done+' из 7';
+  $('w-pct').textContent=pct+'%';
+  const bar=$('w-bar');
   bar.style.setProperty('--bar',pct+'%');
   bar.style.width=pct+'%';
 
   // Огонь
-  document.getElementById('streak-num').textContent=room.streak||0;
-  document.getElementById('streak-msg').textContent=
+  $('streak-num').textContent=room.streak||0;
+  $('streak-msg').textContent=
     (room.streak||0)>=7 ? '🔥 Огонь горит — вторая неделя подряд!' :
     (room.streak||0)>=3 ? 'Неплохая серия — не останавливайся.' :
     'Отмечай каждый день — огонь не гаснет.';
 
-  // График
-  const w=room.weights||[];
-  const chart=document.getElementById('chart');
+  // График весов
+  const w=(room.weights||[]).filter(v=>typeof v==='number'&&v>0);
+  const chart=$('chart');
   chart.innerHTML='';
-  const max=Math.max(...w,1);
+  const max=w.length?Math.max(...w):0;
   w.slice(-7).forEach((v,i)=>{
     const d=document.createElement('div');d.className='day';
     const b=document.createElement('div');b.className='bar w';
@@ -403,11 +352,19 @@ function render(){
     d.appendChild(b);d.appendChild(l);chart.appendChild(d);
   });
 
-  // Тренировка дня (пример — Тренер заменит в localStorage)
-  const tod=['Жим лёжа 70 кг × 5×5','Тяга80 кг × 5×5','Присед90 кг × 5×5','Подтягивания 3×8','Планка 3×45 с'];
-  const ul=document.getElementById('tod-list');
+  // Тренировка дня: из назначенного плана (room.tod) или заготовка для платного кабинета
+  const ul=$('tod-list');
   ul.innerHTML='';
-  tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+  const lastTod=(room.tod&&room.tod.length?(room.tod[room.tod.length-1].text||''):'');
+  let tod=lastTod?String(lastTod).split(/[\n;]+/).map(s=>s.trim()).filter(Boolean):[];
+  if(!tod.length&&paid) tod=['Жим лёжа 70 кг × 5×5','Тяга 80 кг × 5×5','Присед 90 кг × 5×5','Подтягивания 3×8','Планка 3×45 с'];
+  if(tod.length){
+    tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+  } else {
+    const li=document.createElement('li');
+    li.innerHTML='Тренировка ещё не назначена — программу составляет Прохор под твою цель. Оформить её можно на странице <a href="narisat.html" style="color:var(--gold)">«Написать мне»</a>.';
+    ul.appendChild(li);
+  }
 }
 
 // ==== Картинка к статье — Тренер/Клиент вставляет URL, сохраняется в localStorage ====
@@ -431,25 +388,33 @@ function coverOf(p){
   return m?m[1]:'';
 }
 
-// ==== Кнопка «Вставить картинку» — в кабинете клиента (внизу, под тренировкой дня) ====
-function addImgBtn(){
-  const wrap=document.createElement('div');
-  wrap.style.cssText='margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
-  wrap.innerHTML=`<input id="img-url" placeholder="URL картинки к статье (например https://.../1.jpg)" style="flex:11220px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:.85rem">
-    <button id="img-save" style="background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:.82rem">Сохранить картинку</button>`;
-  document.querySelector('.tod').appendChild(wrap);
-  document.getElementById('img-save').addEventListener('click',()=>{
-    const url=document.getElementById('img-url').value.trim();
-    if(!url){alert('Вставь URL картинки — например https://example.com/1.jpg');return;}
-    // сохраняем для ВСЕХ статей, у которых пока нет своей картинки — потом уберу
-    POSTS.forEach(p=>{if(!getImg(p))setImg(p,url);});
-    alert('Картинка сохранена. Обнови страницу — карточки статей покажут её (пока только в этом браузере).');
-  });
+// ==== Старт: кабинет по аккаунту сайта (бесплатная регистрация), уровень ставит Тренер ====
+function roomFor(u){
+  var r=(room&&room.email===u.email)?room:{};
+  r.email=u.email;
+  r.name=u.nick||String(u.email).split('@')[0];
+  r.pass='';
+  r.code=r.code||'';
+  r.tier=Number(r.tier)||0;
+  r.week=r.week||1;
+  r.streak=r.streak||0;
+  r.log=r.log||[];
+  r.weights=r.weights||[];
+  r.published=r.published||[];
+  r.qa=r.qa||[];
+  return r;
 }
-addImgBtn();
-
-// ==== Старт (без админки у клиента; уровень ставит Тренер) ====
-if(!room.email){ enter(); } else { render(); }
+function start(){
+  const u=(window.SVMAuth&&SVMAuth.current)?SVMAuth.current():null;
+  if(u){ room=roomFor(u); save(); render(); return; }
+  if(room.email){ render(); return; }
+  enter();
+}
+if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',start); } else { start(); }
+window.addEventListener('svm-auth-change',function(){
+  const u=(window.SVMAuth&&SVMAuth.current)?SVMAuth.current():null;
+  if(u){ room=roomFor(u); save(); render(); }
+});
 </script>
 <script src="sidebar.js" defer></script>
 <script src="svm-auth.js?v=20261223" defer></script>
