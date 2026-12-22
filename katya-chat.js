@@ -4,6 +4,12 @@
 
   var KB = window.KATYA_KB || [];
 
+  // Встроенный режим (админка): чат монтируется в контейнер #EMBED_ID, без кнопки-fab,
+  // история держится в памяти вкладки (не смешивается с публичным чатом посетителя).
+  var EMBED_ID = (typeof window.KATYA_CHAT_EMBED === 'string' && window.KATYA_CHAT_EMBED) ? window.KATYA_CHAT_EMBED : null;
+  var EMBED = !!EMBED_ID;
+  var MAX_HISTORY = EMBED ? 80 : 16;
+
   /* ---------- Стили ---------- */
   var css = [
     '.kt-fab{position:fixed; right:20px; bottom:20px; z-index:118; width:64px; height:64px; border-radius:50%;',
@@ -56,7 +62,11 @@
     '.kt-send:hover{filter:brightness(1.06);}',
     '.kt-send:disabled{opacity:.5; cursor:default;}',
     '@media (max-width:480px){ .kt-fab{right:12px; bottom:12px; width:58px; height:58px;}',
-    '  .kt-panel{right:10px; left:10px; bottom:80px; width:auto; height:66vh; max-height:calc(100vh - 100px);} }'
+    '  .kt-panel{right:10px; left:10px; bottom:80px; width:auto; height:66vh; max-height:calc(100vh - 100px);} }',
+    '.kt-panel.kt-embed{position:static; right:auto; bottom:auto; width:100%; height:100%; max-height:none; opacity:1; visibility:visible;',
+    'transform:none; border:0; border-radius:0; box-shadow:none; background:transparent; transition:none;}',
+    '.kt-panel.kt-embed .kt-close{display:none;}',
+    '.kt-panel.kt-embed .kt-b{max-width:78%;}'
   ].join('\n');
   var st = document.createElement('style');
   st.id = 'ktStyle';
@@ -73,7 +83,7 @@
   fab.innerHTML = '<img src="img/mascot-girl.jpg" alt="Катя"><span class="kt-dot"></span><span class="kt-lbl">Катя</span>';
 
   var panel = document.createElement('div');
-  panel.className = 'kt-panel';
+  panel.className = 'kt-panel' + (EMBED ? ' kt-embed' : '');
   panel.id = 'ktPanel';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Чат с Катей — консультантом СВМ');
@@ -89,8 +99,13 @@
       '<input class="kt-in" id="ktIn" type="text" placeholder="Спроси меня о силе, тесте, питании…" autocomplete="off" aria-label="Ваш вопрос Кате">' +
       '<button class="kt-send" id="ktSend" type="submit" aria-label="Отправить">➤</button>' +
     '</form>';
-  document.body.appendChild(fab);
-  document.body.appendChild(panel);
+  if (EMBED) {
+    var host = document.getElementById(EMBED_ID);
+    (host || document.body).appendChild(panel);
+  } else {
+    document.body.appendChild(fab);
+    document.body.appendChild(panel);
+  }
 
   var msgsEl = panel.querySelector('#ktMsgs');
   var chipsEl = panel.querySelector('#ktChips');
@@ -102,12 +117,15 @@
 
   /* ---------- Память чата ---------- */
   var history = [];
-  try {
-    var saved = JSON.parse(localStorage.getItem('ktHistory') || '[]');
-    if (Array.isArray(saved)) history = saved.slice(-16);
-  } catch (e) {}
+  if (!EMBED) {
+    try {
+      var saved = JSON.parse(localStorage.getItem('ktHistory') || '[]');
+      if (Array.isArray(saved)) history = saved.slice(-MAX_HISTORY);
+    } catch (e) {}
+  }
   function saveHistory() {
-    try { localStorage.setItem('ktHistory', JSON.stringify(history.slice(-16))); } catch (e) {}
+    if (EMBED) return;
+    try { localStorage.setItem('ktHistory', JSON.stringify(history.slice(-MAX_HISTORY))); } catch (e) {}
   }
 
   /* ---------- База знаний и поиск ---------- */
@@ -399,7 +417,7 @@
     if (cfg.proxy || (cfg.endpoint && cfg.key)) {
       var aiOpts = (typeof window.KATYA_AI_OPTS === 'object' && window.KATYA_AI_OPTS) || {};
       var messages = [{ role: 'system', content: sysPrompt(buildContext(question), aiOpts) }];
-      var recent = history.slice(-8);
+      var recent = history.slice(EMBED ? -24 : -8);
       for (var i = 0; i < recent.length; i++) {
         if (recent[i].role === 'user' || recent[i].role === 'assistant') {
           messages.push({ role: recent[i].role, content: String(recent[i].content || '').slice(0, 1500) });
@@ -509,8 +527,9 @@
       typing.remove();
       var row = addMsg('assistant', text, opts);
       history.push({ role: 'assistant', content: text, src: opts && opts.src, links: opts && opts.links });
-      history = history.slice(-16);
+      history = history.slice(EMBED ? -80 : -16);
       saveHistory();
+      if (typeof window.KATYA_CHAT_ON_REPLY === 'function') { try { window.KATYA_CHAT_ON_REPLY(text); } catch (e) {} }
       busy = false;
       sendBtn.disabled = false;
       msgsEl.scrollTop = msgsEl.scrollHeight;
@@ -530,7 +549,7 @@
     if (canAI) {
       statusEl.textContent = 'думаю…';
       askAI(q, plan).then(function (a) {
-        quotaAdd(plan.user.email);
+        if (plan.user && plan.user.email) quotaAdd(plan.user.email);
         refreshStatus();
         var hits = search(q, 3);
         finish(a, { src: 'Катя · ИИ-консультант', links: hits.length ? linksFromHits(hits) : null });
@@ -596,23 +615,43 @@
 
   function open() {
     panel.classList.add('kt-open');
-    fab.setAttribute('aria-expanded', 'true');
+    if (!EMBED) fab.setAttribute('aria-expanded', 'true');
     if (!msgsEl.childNodes.length) renderHistory();
     setTimeout(function () { try { input.focus(); } catch (e) {} }, 120);
     msgsEl.scrollTop = msgsEl.scrollHeight;
   }
   function close() {
     panel.classList.remove('kt-open');
-    fab.setAttribute('aria-expanded', 'false');
+    if (!EMBED) fab.setAttribute('aria-expanded', 'false');
   }
-  fab.setAttribute('aria-expanded', 'false');
-  fab.addEventListener('click', function () {
-    if (panel.classList.contains('kt-open')) close(); else open();
-  });
-  closeBtn.addEventListener('click', close);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && panel.classList.contains('kt-open')) close();
-  });
+  if (!EMBED) {
+    fab.setAttribute('aria-expanded', 'false');
+    fab.addEventListener('click', function () {
+      if (panel.classList.contains('kt-open')) close(); else open();
+    });
+    closeBtn.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panel.classList.contains('kt-open')) close();
+    });
+  }
+
+  // Программный доступ (админка): спросить Катю из кода, прочитать план/статус
+  window.KatyaChat = {
+    open: open,
+    close: close,
+    ask: function (q) {
+      q = String(q || '').trim();
+      if (!q || busy) return false;
+      if (!panel.classList.contains('kt-open')) open();
+      if (!msgsEl.childNodes.length) renderHistory();
+      answer(q);
+      return true;
+    },
+    busy: function () { return busy; },
+    plan: planInfo,
+    status: statusText,
+    history: function () { return history.slice(); }
+  };
 
   // автоподстройка статуса
   refreshStatus();

@@ -238,10 +238,11 @@
 </footer>
 
 <script src="sidebar.js" defer></script>
-<script src="svm-auth.js?v=20261223" defer></script>
+<script src="svm-auth.js?v=20261225" defer></script>
 <script src="katya-kb.js" defer></script>
 <script src="katya-ai-config.js?v=20261222" defer></script>
-<script src="katya-chat.js?v=20261223" defer></script>
+<script src="katya-chat.js?v=20261225" defer></script>
+<script src="svm-store.js?v=20261224"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -302,6 +303,8 @@
     if(!Array.isArray(inbox)) inbox=[];
     inbox.unshift(rec);
     try{ localStorage.setItem(INBOX_KEY,JSON.stringify(inbox.slice(0,200))); }catch(e){}
+    // Дублируем заявку на сервер, чтобы тренер видел её с любого устройства
+    try{ if(window.SVMStore) SVMStore.sendQuestion(rec).catch(function(){}); }catch(e){}
     var txt=buildText(rec);
     $('preview').textContent=txt;
     $('copyBtn').textContent='Скопировать текст';

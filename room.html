@@ -103,6 +103,11 @@
     padding:9px 16px;font-weight:800;cursor:pointer;font-size:.88rem}
   .pub button:hover{filter:brightness(1.05)}
   .pub .hint{color:var(--muted);font-size:.8rem;margin-top:8px}
+  .qa-item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.9rem}
+  .qa-q{color:var(--ink);white-space:pre-wrap}
+  .qa-meta{color:var(--muted);font-size:.75rem;margin-top:4px}
+  .qa-a{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--gold);white-space:pre-wrap}
+  .qa-wait{margin-top:8px;color:var(--muted);font-size:.8rem}
 
   /* Чекбокс согласия */
   .agree{display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:.85rem;color:var(--steel)}
@@ -202,6 +207,17 @@
         <div class="hint">Без галочки — нигде не показывается. Снять публикацию можно в любой момент — кнопка «Скрыть» появится после публикации.</div>
       </section>
 
+      <!-- Переписка с тренером -->
+      <section class="pub" id="qa-block">
+        <h3>Переписка с тренером</h3>
+        <div id="qa-list"></div>
+        <div class="row">
+          <button type="button" onclick="askQ()">Задать вопрос</button>
+          <button type="button" onclick="refreshRoom()">Обновить</button>
+        </div>
+        <div class="hint">Ответ тренера появится здесь. До 3 вопросов в неделю.</div>
+      </section>
+
     </main>
   </div>
 </div>
@@ -209,12 +225,60 @@
 <footer>СВМ (svm.ru) · Связь Старого и Нового · кабинет клиента</footer>
 
 <script src="api.js"></script>
+<script src="svm-store.js?v=20261224"></script>
 <script>
 // ==== Данные клиента — в localStorage (Тренер не видит пароль) ====
 const KEY='svm_room';
 let room=JSON.parse(localStorage.getItem(KEY)||'{}');
 
 function save(){localStorage.setItem(KEY,JSON.stringify(room));}
+
+// ==== Синхронизация кабинета с тренером (серверное хранилище SVMStore) ====
+function isTrainerView(){
+  try{ return !!(window.TrainerAuth&&TrainerAuth.current&&TrainerAuth.current()); }catch(e){ return false; }
+}
+function mergeRemote(remote){
+  if(!remote) return;
+  ['name','program'].forEach(function(k){ if(remote[k]) room[k]=remote[k]; });
+  if(remote.updatedBy==='trainer'){ room.tier=Number(remote.tier)||0; }
+  else if(Number(remote.tier)>=1000) room.tier=Number(remote.tier);
+  if(remote.tod&&remote.tod.length) room.tod=remote.tod;
+  // вопросы: ответы тренера не теряем
+  if(Array.isArray(remote.qa)){
+    var local=(room.qa||[]);
+    var map={};
+    local.forEach(function(x){ map[x.id||('w'+x.week+x.q)]=x; });
+    remote.qa.forEach(function(rq){
+      var k=rq.id||('w'+rq.week+rq.q);
+      var lq=map[k];
+      if(lq){ lq.ans=rq.ans||lq.ans||''; lq.ansDate=rq.ansDate||lq.ansDate||''; map[k]=lq; }
+      else { map[k]=rq; }
+    });
+    room.qa=Object.keys(map).map(function(k){ return map[k]; });
+  }
+}
+function pushRemote(){
+  if(!room.email||!window.SVMStore||isTrainerView()) return Promise.resolve(null);
+  return SVMStore.saveRoom(room).then(function(res){
+    var merged=res&&res.room;
+    if(merged){ mergeRemote(merged); save(); render(); }
+    return merged;
+  }).catch(function(){ return null; });
+}
+function pullRemote(){
+  if(!room.email||!window.SVMStore||isTrainerView()) return Promise.resolve(null);
+  return SVMStore.getRoom(room.email).then(function(res){
+    var remote=res&&res.room;
+    if(remote&&remote.updated){ mergeRemote(remote); save(); render(); return remote; }
+    return pushRemote();
+  }).catch(function(){ return pushRemote(); });
+}
+function refreshRoom(){
+  pullRemote().then(function(r){
+    if(r){ alert('Данные обновлены.'); }
+    else { alert('Не удалось получить данные с сервера. Проверь интернет.'); }
+  });
+}
 
 // ==== Вход без аккаунта сайта (упрощённо — e-mail как логин, пароль храним в браузере) ====
 function enter(){
@@ -265,7 +329,7 @@ function markDay(st){
   } else {
     room.streak=0;
   }
-  save(); render();
+  save(); render(); pushRemote();
 }
 
 // ==== Уровень доступа (из localStorage, ставит Тренер при регистрации) ====
@@ -284,8 +348,8 @@ function askQ(){
   const thisWeek=(room.qa||[]).filter(x=>x.week===week).length;
   if(thisWeek>=3){alert('Лимит 3 сообщения в неделю исчерпан. Переносим на следующую неделю.');return;}
   room.qa=room.qa||[];
-  room.qa.push({week:week,q:q,ans:'',date:new Date().toISOString().slice(0,10)});
-  save();
+  room.qa.push({id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),week:week,q:q.trim(),ans:'',date:new Date().toISOString().slice(0,10)});
+  save(); render(); pushRemote();
   alert('Отправлено. Тренер ответит в кабинете в течение 24 ч.');
 }
 
@@ -298,7 +362,7 @@ function publish(){
   if(!ok){alert('Поставь галочку «Разрешаю показать мой результат на сайте» — иначе нигде не появится.');return;}
   room.published=room.published||[];
   room.published.push({text:txt,date:new Date().toISOString().slice(0,10),hidden:false});
-  save();
+  save(); pushRemote();
   document.getElementById('pub-text').value='';
   document.getElementById('pub-ok').checked=false;
   alert('Опубликовано. Тренер перенесёт на сайт вручную (results.html). Кнопок у клиента нет.');
@@ -321,6 +385,32 @@ function render(){
   // Публикация результата и переписка — только на платных уровнях
   if($('pub-block')) $('pub-block').style.display=paid?'':'none';
   if($('tod-btns')) $('tod-btns').style.display=paid?'':'none';
+  if($('qa-block')) $('qa-block').style.display=paid?'':'none';
+  var ql=$('qa-list');
+  if(ql){
+    ql.innerHTML='';
+    var qa=(room.qa||[]).slice().reverse();
+    if(!qa.length){
+      var empty=document.createElement('div'); empty.className='qa-wait';
+      empty.textContent='Вопросов пока нет.';
+      ql.appendChild(empty);
+    }
+    qa.forEach(function(item){
+      var box=document.createElement('div'); box.className='qa-item';
+      var q=document.createElement('div'); q.className='qa-q'; q.textContent=item.q||'';
+      var meta=document.createElement('div'); meta.className='qa-meta';
+      meta.textContent=(item.date?'Вопрос от '+item.date:'')+(item.week?' · неделя '+item.week:'');
+      box.appendChild(q); box.appendChild(meta);
+      if(item.ans){
+        var a=document.createElement('div'); a.className='qa-a'; a.textContent='Ответ тренера: '+item.ans;
+        box.appendChild(a);
+      } else {
+        var w=document.createElement('div'); w.className='qa-wait'; w.textContent='Тренер ещё не ответил.';
+        box.appendChild(w);
+      }
+      ql.appendChild(box);
+    });
+  }
 
   // Неделя
   const done=(room.log||[]).filter(l=>l.st==='done').length;
@@ -406,20 +496,20 @@ function roomFor(u){
 }
 function start(){
   const u=(window.SVMAuth&&SVMAuth.current)?SVMAuth.current():null;
-  if(u){ room=roomFor(u); save(); render(); return; }
-  if(room.email){ render(); return; }
+  if(u){ room=roomFor(u); save(); render(); pullRemote(); return; }
+  if(room.email){ render(); pullRemote(); return; }
   enter();
 }
 if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',start); } else { start(); }
 window.addEventListener('svm-auth-change',function(){
   const u=(window.SVMAuth&&SVMAuth.current)?SVMAuth.current():null;
-  if(u){ room=roomFor(u); save(); render(); }
+  if(u){ room=roomFor(u); save(); render(); pullRemote(); }
 });
 </script>
 <script src="sidebar.js" defer></script>
-<script src="svm-auth.js?v=20261223" defer></script>
+<script src="svm-auth.js?v=20261225" defer></script>
 <script src="katya-kb.js" defer></script>
 <script src="katya-ai-config.js?v=20261222" defer></script>
-<script src="katya-chat.js?v=20261223" defer></script>
+<script src="katya-chat.js?v=20261225" defer></script>
 </body>
 </html>

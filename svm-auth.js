@@ -73,12 +73,21 @@
     emit();
   }
 
+  // Секрет аккаунта для серверного кабинета (не пароль: случайная соль + хеш пароля).
+  // Используется только для доступа к своему кабинету на сервере (svm-store.js).
+  function secret() {
+    var s = lsGet(SESS_KEY, null);
+    if (!s || !s.email) return '';
+    var u = findUser(s.email);
+    return u ? (u.salt + '$' + u.hash) : '';
+  }
+
   function emit() {
     try { window.dispatchEvent(new CustomEvent('svm-auth-change')); } catch (e) {}
     render();
   }
 
-  window.SVMAuth = { current: current, register: register, login: login, logout: logout, open: openModal, __ready: true };
+  window.SVMAuth = { current: current, secret: secret, register: register, login: login, logout: logout, open: openModal, __ready: true };
 
   /* ================= интерфейс ================= */
   var css = [
