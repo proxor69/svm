@@ -39,6 +39,15 @@
     border-radius:9px;padding:11px 12px;font-size:.95rem;margin:8px 0}
   .login button{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;
     padding:11px 16px;font-weight:800;cursor:pointer;margin-top:10px;width:100%}
+  .login label{display:block;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .login .err{color:var(--red);font-size:.84rem;margin-top:8px;min-height:1.2em}
+  .login .hint{color:var(--muted);font-size:.76rem;line-height:1.45;margin-top:6px}
+  .session{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:11px 16px;margin:14px 0;max-width:620px;font-size:.88rem;color:var(--steel)}
+  .session b{color:var(--ink)}
+  .session button{background:var(--panel2);border:1px solid var(--line);color:var(--steel);border-radius:8px;
+    padding:6px 12px;cursor:pointer;font-size:.8rem;margin-left:auto}
+  .session button:hover{color:#fff;border-color:var(--steel)}
 
   .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;
@@ -109,10 +118,19 @@
   <span class="kicker">Админка Тренера</span>
   <h1>Все кабинеты клиентов</h1>
 
+  <div class="session" id="session-bar" style="display:none">
+    <span>Вы вошли как <b id="session-who"></b></span>
+    <button onclick="logout()">Выйти</button>
+  </div>
+
   <div class="login" id="login-box">
-    <label>Пароль Тренера</label>
-    <input id="pass" type="password" placeholder="Пароль">
+    <label for="email">Email тренера</label>
+    <input id="email" type="email" placeholder="you@mail.ru" autocomplete="username">
+    <label for="pass">Пароль</label>
+    <input id="pass" type="password" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
     <button onclick="login()">Войти</button>
+    <div class="err" id="login-err"></div>
+    <div class="hint">Сайт статический: вход проверяется в браузере, без сервера. Это защита от случайных посетителей, а не полноценная охрана.</div>
   </div>
 
   <div id="grid" class="list">
@@ -146,17 +164,33 @@
 
 <footer>СВМ (svm.ru) · Тренер · кабинеты клиентов — не для публикации</footer>
 
+<script src="trainer-auth.js"></script>
 <script>
-const PASS='SvM2026!'; // смени при реальном использовании — это статика, не бэкенд
 const PREFIX='svm_room_';
 let rooms=[]; let current='';
 
-function login(){
-  const p=document.getElementById('pass').value;
-  if(p!==PASS){alert('Нет');return;}
+function showApp(acc){
   document.getElementById('login-box').style.display='none';
+  document.getElementById('session-bar').style.display='flex';
+  document.getElementById('session-who').textContent=acc.name+' · '+acc.email;
   document.getElementById('inboxSec').style.display='block';
   loadRooms(); loadInbox();
+}
+
+function login(){
+  const email=document.getElementById('email').value;
+  const pass=document.getElementById('pass').value;
+  const err=document.getElementById('login-err');
+  err.textContent='';
+  if(!window.TrainerAuth){ err.textContent='Не загрузился trainer-auth.js — обнови страницу.'; return; }
+  TrainerAuth.login(email,pass).then(showApp).catch(function(e){
+    err.textContent = typeof e==='string' ? e : 'Не удалось войти. Попробуй ещё раз.';
+  });
+}
+
+function logout(){
+  if(window.TrainerAuth) TrainerAuth.logout();
+  location.reload();
 }
 const INBOX_KEY='svm_inbox_v1';
 function inboxLoad(){ try{ const a=JSON.parse(localStorage.getItem(INBOX_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
@@ -314,11 +348,13 @@ function coverOf(p){
 
 // ==== Кнопка «Вставить картинку» — в админке Тренера (внизу, под списком клиентов) ====
 function addImgBtnAdmin(){
+  const mainEl=document.querySelector('.main');
+  if(!mainEl || typeof POSTS==='undefined') return;
   const wrap=document.createElement('div');
   wrap.style.cssText='margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px';
   wrap.innerHTML=`<input id="img-url" placeholder="URL картинки к статье (например https://.../1.jpg)" style="flex:11220px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;font-size:.88rem">
     <button id="img-save" style="background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:.86rem">Сохранить картинку</button>`;
-  document.querySelector('.main').appendChild(wrap);
+  mainEl.appendChild(wrap);
   document.getElementById('img-save').addEventListener('click',()=>{
     const url=document.getElementById('img-url').value.trim();
     if(!url){alert('Вставь URL картинки — например https://example.com/1.jpg');return;}
@@ -333,6 +369,11 @@ function delRoom(email){
   localStorage.removeItem(PREFIX+email);
   loadRooms();
 }
+
+(function(){
+  var acc = window.TrainerAuth && TrainerAuth.current();
+  if(acc) showApp(acc);
+})();
 </script>
 <script src="sidebar.js" defer></script>
 </body>
