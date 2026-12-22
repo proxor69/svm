@@ -267,6 +267,84 @@
     return !!(cfg.proxy || (cfg.endpoint && cfg.key));
   }
 
+  /* ---------- Доступ к ИИ по аккаунту и дневные лимиты ---------- */
+  // Гость (без входа) — ИИ не доступен, только ответы по базе сайта.
+  // Бесплатная регистрация — 15 вопросов к ИИ в день, короткие ответы (модель 8b).
+  // «Кабинет + переписка» (1 500 ₽) — 60 вопросов в день, модель 70b.
+  // «Сопровождение» (5 000 ₽) — 200 вопросов в день.
+  // Автор (Прохор) и сессия тренера — без практического лимита.
+  // Счётчик хранится в localStorage по email аккаунта и сбрасывается каждый день.
+  var QUOTA_KEY = 'katya_ai_quota_v1';
+  var AUTHOR_EMAILS = ['pronator69@tutamail.com'];
+  var LIMITS = {
+    guest: { daily: 0, model: '8b', maxTokens: 360 },
+    free: { daily: 15, model: '8b', maxTokens: 360 },
+    tier1500: { daily: 60, model: '70b', maxTokens: 600 },
+    tier5000: { daily: 200, model: '70b', maxTokens: 600 },
+    author: { daily: 1000, model: '70b', maxTokens: 800 }
+  };
+
+  function authUser() {
+    try { return (window.SVMAuth && window.SVMAuth.current && window.SVMAuth.current()) || null; } catch (e) { return null; }
+  }
+  function roomTierFor(email) {
+    try {
+      var r = JSON.parse(localStorage.getItem('svm_room') || 'null');
+      if (!r || !r.tier) return 0;
+      if (email && r.email && String(r.email).toLowerCase() !== String(email).toLowerCase()) return 0;
+      return Number(r.tier) || 0;
+    } catch (e) { return 0; }
+  }
+  function trainerOnline() {
+    try {
+      if (window.TrainerAuth && window.TrainerAuth.current && window.TrainerAuth.current()) return true;
+      var raw = localStorage.getItem('svm_trainer_session');
+      if (!raw) return false;
+      var o = JSON.parse(raw);
+      return !!(o && o.email);
+    } catch (e) { return false; }
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function quotaRead() {
+    try { var q = JSON.parse(localStorage.getItem(QUOTA_KEY) || '{}'); return (q && typeof q === 'object') ? q : {}; } catch (e) { return {}; }
+  }
+  function quotaUsed(email) {
+    var q = quotaRead()[String(email || '').toLowerCase()];
+    return (q && q.date === todayStr() && q.used) ? Number(q.used) : 0;
+  }
+  function quotaAdd(email) {
+    var q = quotaRead();
+    q[String(email || '').toLowerCase()] = { date: todayStr(), used: quotaUsed(email) + 1 };
+    try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch (e) {}
+  }
+  function planInfo() {
+    var u = authUser();
+    var opts = (typeof window.KATYA_AI_OPTS === 'object' && window.KATYA_AI_OPTS) || {};
+    var email = u ? String(u.email || '').toLowerCase() : '';
+    var role = 'guest';
+    if (opts.isAuthor || trainerOnline() || (email && AUTHOR_EMAILS.indexOf(email) >= 0)) role = 'author';
+    else if (u) {
+      var tier = roomTierFor(u.email);
+      role = tier >= 5000 ? 'tier5000' : tier >= 1000 ? 'tier1500' : 'free';
+    }
+    var lim = LIMITS[role] || LIMITS.guest;
+    var used = u ? quotaUsed(u.email) : 0;
+    return { role: role, user: u, daily: lim.daily, used: used, left: Math.max(0, lim.daily - used), model: lim.model, maxTokens: lim.maxTokens };
+  }
+  function statusText() {
+    if (!aiAvailable()) return 'консультант СВМ · отвечаю по материалам сайта';
+    if (aiDown) return 'консультант СВМ · отвечаю по базе сайта';
+    var p = planInfo();
+    if (p.role === 'guest') return 'консультант СВМ · ИИ после регистрации';
+    if (p.left <= 0) return 'ИИ на сегодня исчерпан · отвечаю по сайту';
+    if (p.role === 'author') return 'консультант СВМ · ИИ на связи';
+    return 'ИИ на связи · осталось ' + p.left + ' из ' + p.daily;
+  }
+  function refreshStatus() { statusEl.textContent = statusText(); }
+
   var AUTHOR_FACTS = 'Автор сайта и движения СВМ — Прохор Закс. Он автор движения «Силачи всего мира» и проекта «СВМ». Тренируется год и стремится стать как Виктор Блуд. Неофициально у него 3-й разряд по жиму лёжа в юношеской категории до 66 кг и 2-й разряд по подтягиваниям с дополнительным весом в категории до 67 кг. Он собирает лучшее из классической школы силы и современных подходов: без догм и без мишуры. Написать ему лично — вопрос, предложение или заявка на индивидуальный план тренировок — можно на странице narisat.html («Написать мне»). Движение «Силачи всего мира» — за возвращение настоящей силы, собранной из всех школ и дисциплин: автор не приверженец ни старой, ни новой школы, каждая ценна своей уникальностью, опытом и результатом.';
 
   var PRODUCTS = 'Продукты и услуги СВМ: 1) Индивидуальная программа тренировок: уровень «Кабинет + переписка» — 1 500 ₽ (личный кабинет room.html, Тренер выкладывает тренировки, переписка с Тренером не чаще 3 раз в неделю); уровень «Сопровождение» — 5 000 ₽ (консультация, программа на месяц, сопровождение по переписке). Оформление — договор-оферта contract-final.html, заявка — narisat.html («Написать мне»). 2) Цифровой гайд «Прогрессия силы хвата до CoC 3.5 за 12 недель» — 390 ₽, страница product-grip.html (оплата через Boosty). 3) Бесплатно: тест «Насколько ты спортивный?» (test-sport.html), проверка разряда по ЕВСК (evsk-check.html), калькулятор уровня хвата на странице product-grip.html, статьи, нормативы, рейтинг силы.';
@@ -315,8 +393,9 @@
     return parts.join('\n\n').slice(0, 6500);
   }
 
-  function askAI(question) {
+  function askAI(question, plan) {
     var cfg = aiConfig();
+    plan = plan || {};
     if (cfg.proxy || (cfg.endpoint && cfg.key)) {
       var aiOpts = (typeof window.KATYA_AI_OPTS === 'object' && window.KATYA_AI_OPTS) || {};
       var messages = [{ role: 'system', content: sysPrompt(buildContext(question), aiOpts) }];
@@ -335,7 +414,7 @@
         if (cfg.proxyHeaders && typeof cfg.proxyHeaders === 'object') {
           for (var hk in cfg.proxyHeaders) if (Object.prototype.hasOwnProperty.call(cfg.proxyHeaders, hk)) headers[hk] = cfg.proxyHeaders[hk];
         }
-        body = { messages: messages, max_tokens: 600, temperature: 0.65 };
+        body = { messages: messages, max_tokens: plan.maxTokens || 600, temperature: 0.65, model: plan.model || '70b' };
       } else {
         url = cfg.endpoint;
         headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key };
@@ -428,24 +507,36 @@
 
     function finish(text, opts) {
       typing.remove();
-      addMsg('assistant', text, opts);
+      var row = addMsg('assistant', text, opts);
       history.push({ role: 'assistant', content: text, src: opts && opts.src, links: opts && opts.links });
       history = history.slice(-16);
       saveHistory();
       busy = false;
       sendBtn.disabled = false;
       msgsEl.scrollTop = msgsEl.scrollHeight;
+      return row;
     }
 
+    var plan = planInfo();
+    var canAI = aiAvailable() && !aiDown && plan.role !== 'guest' && plan.left > 0;
+    var limitNote = '';
     if (aiAvailable() && !aiDown) {
+      if (plan.role === 'guest') {
+        limitNote = 'ИИ-Катя доступна после бесплатной регистрации на сайте: нажми «Регистрация» вверху страницы. Пока отвечаю по материалам сайта.';
+      } else if (plan.left <= 0) {
+        limitNote = 'На сегодня лимит вопросов к ИИ-Кате исчерпан (' + plan.daily + ' из ' + plan.daily + '). Завтра лимит обновится. Пока отвечаю по материалам сайта.';
+      }
+    }
+    if (canAI) {
       statusEl.textContent = 'думаю…';
-      askAI(q).then(function (a) {
-        statusEl.textContent = 'консультант СВМ · ИИ на связи';
+      askAI(q, plan).then(function (a) {
+        quotaAdd(plan.user.email);
+        refreshStatus();
         var hits = search(q, 3);
         finish(a, { src: 'Катя · ИИ-консультант', links: hits.length ? linksFromHits(hits) : null });
       }).catch(function () {
         aiDown = true;
-        statusEl.textContent = 'консультант СВМ · отвечаю по базе сайта';
+        refreshStatus();
         var r;
         try { r = localAnswer(q); } catch (e) { r = { text: 'Ой, что-то пошло не так. Попробуй переформулировать вопрос.', links: [] }; }
         finish(r.text, { src: r.src || 'Катя · по материалам сайта', links: r.links });
@@ -454,7 +545,28 @@
       setTimeout(function () {
         var r;
         try { r = localAnswer(q); } catch (e) { r = { text: 'Ой, что-то пошло не так. Попробуй переформулировать вопрос.', links: [] }; }
-        finish(r.text, { src: r.src || 'Катя · по материалам сайта', links: r.links });
+        var row = finish(limitNote ? (r.text + '\n\n' + limitNote) : r.text, { src: r.src || 'Катя · по материалам сайта', links: r.links });
+        if (limitNote && plan.role === 'guest' && window.SVMAuth && window.SVMAuth.open) {
+          var box = document.createElement('div');
+          box.className = 'kt-links';
+          [['Регистрация', 'reg'], ['Войти', 'login']].forEach(function (it) {
+            var a = document.createElement('a');
+            a.href = '#';
+            a.textContent = it[0];
+            a.addEventListener('click', function (e) {
+              e.preventDefault();
+              window.SVMAuth.open(it[1]);
+              close();
+            });
+            box.appendChild(a);
+          });
+          var bubble = row.querySelector('.kt-b');
+          if (bubble) {
+            bubble.appendChild(box);
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+          }
+        }
+        refreshStatus();
       }, 350);
     }
   }
@@ -503,9 +615,9 @@
   });
 
   // автоподстройка статуса
-  if (aiAvailable()) {
-    statusEl.textContent = 'консультант СВМ · ИИ на связи';
-  } else {
-    statusEl.textContent = 'консультант СВМ · отвечаю по материалам сайта';
-  }
+  refreshStatus();
+  try {
+    window.addEventListener('svm-auth-change', refreshStatus);
+    window.addEventListener('storage', refreshStatus);
+  } catch (e) {}
 })();

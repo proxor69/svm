@@ -78,7 +78,7 @@
     render();
   }
 
-  window.SVMAuth = { current: current, register: register, login: login, logout: logout, __ready: true };
+  window.SVMAuth = { current: current, register: register, login: login, logout: logout, open: openModal, __ready: true };
 
   /* ================= интерфейс ================= */
   var css = [
