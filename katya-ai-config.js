@@ -1,18 +1,12 @@
-// Настройки ИИ-слоя для Кати.
-// Пока поля пустые — Катя отвечает только по базе сайта (katya-kb.js).
-//
-// Вариант 1 (проще всего): OpenRouter по ключу. Ключ виден в коде страницы — для маленького сайта
-// это допустимо, если ключ бесплатный и с лимитами. Получить ключ: https://openrouter.ai/keys
-// (можно войти через GitHub). Бесплатная модель, например: meta-llama/llama-3.3-70b-instruct:free
+// Настройки ИИ-слоя для Кати (Cloudflare Workers AI, Llama 3.3 70B).
+// Запросы идут через прокси без ECH — услуга Netlify Function (папка netlify/ в репозитории),
+// которая пересылает их в Cloudflare Worker cloudflare/katya-worker.js (Workers AI).
+// Прямой workers.dev не используется: в российских сетях он часто режется вместе с ECH.
+// Ключей и токенов в странице нет: токен хранится только в привязке Workers AI на Cloudflare.
 window.KATYA_AI = {
-  proxy: "",            // URL прокси-функции Supabase Edge Function (вариант с секретным ключом на сервере)
-  endpoint: "",         // например "https://openrouter.ai/api/v1/chat/completions"
-  key: "",              // сюда вставь ключ OpenRouter (sk-or-v1-...)
-  model: "",            // например "meta-llama/llama-3.3-70b-instruct:free"
-  proxyHeaders: {}      // доп. заголовки для прокси (обычно не нужны)
+  proxy: "https://svm-katya-proxy.netlify.app/.netlify/functions/katya",
+  endpoint: "",
+  key: "",
+  model: "",
+  proxyHeaders: {}
 };
-
-// Вариант 2 (ключ спрятан на сервере): Supabase Edge Function.
-// Как развернуть — см. supabase/functions/katya/README.md.
-// Потом впиши URL функции в proxy, например:
-// proxy: "https://<твой-проект>.supabase.co/functions/v1/katya"
