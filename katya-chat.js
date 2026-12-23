@@ -356,7 +356,7 @@
   }
   function statusText() {
     if (!aiAvailable()) return 'консультант СВМ · отвечаю по материалам сайта';
-    if (aiIsDown()) return 'консультант СВМ · отвечаю по базе сайта';
+    if (aiIsDown()) return 'консультант СВМ · ИИ временно недоступен, отвечаю по базе сайта';
     var p = planInfo();
     if (p.role === 'guest') return 'консультант СВМ · ИИ после регистрации';
     if (p.left <= 0) return 'ИИ на сегодня исчерпан · отвечаю по сайту';
@@ -449,18 +449,30 @@
         body = { model: cfg.model || 'llama-3.3-70b-versatile', messages: messages, max_tokens: 500, temperature: 0.5 };
       }
 
-      var ctrl = new AbortController();
-      var timer = setTimeout(function () { ctrl.abort(); }, 28000);
-      return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal })
-        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-        .then(function (d) {
-          clearTimeout(timer);
-          var a = d && (d.answer || (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) ||
-            (d.message && d.message.content) || d.content || d.reply);
-          if (!a) throw new Error('empty');
-          return String(a).trim();
-        })
-        .catch(function (e) { clearTimeout(timer); throw e; });
+      // Один запрос к ИИ с таймаутом. Если прокси не ответил (сбой сети, холодный старт),
+      // пробуем ещё раз, прежде чем переключаться на ответы по базе сайта.
+      function attempt(timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var ctrl = new AbortController();
+          var done = false;
+          var t = setTimeout(function () { if (!done) { done = true; try { ctrl.abort(); } catch (e) {} reject(new Error('timeout')); } }, timeoutMs);
+          fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal })
+            .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+            .then(function (d) {
+              if (done) return;
+              done = true; clearTimeout(t);
+              var a = d && (d.answer || (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) ||
+                (d.message && d.message.content) || d.content || d.reply);
+              if (!a) { reject(new Error('empty')); return; }
+              resolve(String(a).trim());
+            })
+            .catch(function (e) { if (done) return; done = true; clearTimeout(t); reject(e); });
+        });
+      }
+      return attempt(22000).catch(function (e1) {
+        try { console.warn('[Катя] ИИ не ответил (' + ((e1 && e1.message) || 'ошибка') + '), повторяю запрос'); } catch (e) {}
+        return new Promise(function (r) { setTimeout(r, 800); }).then(function () { return attempt(18000); });
+      });
     }
     return Promise.reject(new Error('ai not configured'));
   }
@@ -563,8 +575,9 @@
         refreshStatus();
         var hits = search(q, 3);
         finish(a, { src: 'Катя · ИИ-консультант', links: hits.length ? linksFromHits(hits) : null });
-      }).catch(function () {
-        aiDownUntil = Date.now() + 60000;
+      }).catch(function (e) {
+        try { console.warn('[Катя] ИИ недоступен (' + ((e && e.message) || 'ошибка') + '), отвечаю по базе сайта'); } catch (er) {}
+        aiDownUntil = Date.now() + 20000;
         refreshStatus();
         var r;
         try { r = localAnswer(q); } catch (e) { r = { text: 'Ой, что-то пошло не так. Попробуй переформулировать вопрос.', links: [] }; }
