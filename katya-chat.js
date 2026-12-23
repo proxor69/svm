@@ -271,7 +271,9 @@
   }
 
   /* ---------- ИИ-слой ---------- */
-  var aiDown = false;
+  // Сбой ИИ не «залипает» навсегда: после ошибки пробуем снова через минуту.
+  var aiDownUntil = 0;
+  function aiIsDown() { return aiDownUntil > Date.now(); }
   function aiConfig() {
     var cfg = (window.KATYA_AI || {});
     try {
@@ -354,7 +356,7 @@
   }
   function statusText() {
     if (!aiAvailable()) return 'консультант СВМ · отвечаю по материалам сайта';
-    if (aiDown) return 'консультант СВМ · отвечаю по базе сайта';
+    if (aiIsDown()) return 'консультант СВМ · отвечаю по базе сайта';
     var p = planInfo();
     if (p.role === 'guest') return 'консультант СВМ · ИИ после регистрации';
     if (p.left <= 0) return 'ИИ на сегодня исчерпан · отвечаю по сайту';
@@ -416,13 +418,21 @@
     plan = plan || {};
     if (cfg.proxy || (cfg.endpoint && cfg.key)) {
       var aiOpts = (typeof window.KATYA_AI_OPTS === 'object' && window.KATYA_AI_OPTS) || {};
-      var messages = [{ role: 'system', content: sysPrompt(buildContext(question), aiOpts) }];
-      var recent = history.slice(EMBED ? -24 : -8);
-      for (var i = 0; i < recent.length; i++) {
-        if (recent[i].role === 'user' || recent[i].role === 'assistant') {
-          messages.push({ role: recent[i].role, content: String(recent[i].content || '').slice(0, 1500) });
-        }
+      var sysText = sysPrompt(buildContext(question), aiOpts);
+      var messages = [{ role: 'system', content: sysText }];
+      // Лимиты воркера: не больше 24 сообщений и 48000 символов всего (включая системный промпт и вопрос).
+      // Берём свежую историю, сколько влезает, отбрасывая самые старые реплики.
+      var budget = 44000 - sysText.length - String(question).length;
+      var recent = history.slice(EMBED ? -16 : -8);
+      var picked = [];
+      for (var i = recent.length - 1; i >= 0; i--) {
+        if (recent[i].role !== 'user' && recent[i].role !== 'assistant') continue;
+        var c = String(recent[i].content || '').slice(0, 1500);
+        if (picked.length >= 16 || c.length > budget) break;
+        picked.unshift({ role: recent[i].role, content: c });
+        budget -= c.length;
       }
+      for (var j = 0; j < picked.length; j++) messages.push(picked[j]);
       messages.push({ role: 'user', content: question });
 
       var url, headers, body;
@@ -537,9 +547,9 @@
     }
 
     var plan = planInfo();
-    var canAI = aiAvailable() && !aiDown && plan.role !== 'guest' && plan.left > 0;
+    var canAI = aiAvailable() && !aiIsDown() && plan.role !== 'guest' && plan.left > 0;
     var limitNote = '';
-    if (aiAvailable() && !aiDown) {
+    if (aiAvailable() && !aiIsDown()) {
       if (plan.role === 'guest') {
         limitNote = 'ИИ-Катя доступна после бесплатной регистрации на сайте: нажми «Регистрация» вверху страницы. Пока отвечаю по материалам сайта.';
       } else if (plan.left <= 0) {
@@ -554,7 +564,7 @@
         var hits = search(q, 3);
         finish(a, { src: 'Катя · ИИ-консультант', links: hits.length ? linksFromHits(hits) : null });
       }).catch(function () {
-        aiDown = true;
+        aiDownUntil = Date.now() + 60000;
         refreshStatus();
         var r;
         try { r = localAnswer(q); } catch (e) { r = { text: 'Ой, что-то пошло не так. Попробуй переформулировать вопрос.', links: [] }; }
@@ -616,6 +626,7 @@
   function open() {
     panel.classList.add('kt-open');
     if (!EMBED) fab.setAttribute('aria-expanded', 'true');
+    refreshStatus();
     if (!msgsEl.childNodes.length) renderHistory();
     setTimeout(function () { try { input.focus(); } catch (e) {} }, 120);
     msgsEl.scrollTop = msgsEl.scrollHeight;
