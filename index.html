@@ -249,7 +249,6 @@
 .svm-intro .si-tag{margin-top:16px; font:700 clamp(11px,1.7vmin,17px)/1.25 Arial,system-ui,sans-serif; letter-spacing:.34em; text-transform:uppercase; color:#f2c832; text-shadow:0 0 18px rgba(255,150,0,.65); opacity:0; transform:translateY(8px); transition:opacity .9s ease, transform .9s ease;}
 .svm-intro.go .si-tag{opacity:1; transform:none; transition-delay:6.1s;}
 body.si-lock{overflow:hidden !important;}
-@media (prefers-reduced-motion: reduce){ .svm-intro{display:none !important;} }
 </style>
 <div class="svm-intro" id="svmIntro" role="dialog" aria-label="СВМ — Связь Старого и Нового">
   <video id="svmIntroV" src="img/intro-fire.mp4" muted playsinline preload="auto"></video>
@@ -266,9 +265,7 @@ body.si-lock{overflow:hidden !important;}
   function dropIntro(){ try { if (box.parentNode) box.parentNode.removeChild(box); } catch(e){} }
   var qs = location.search || '';
   if (/(?:^|[?&])intro=0(?:&|$)/.test(qs)) { dropIntro(); return; }
-  var force = /(?:^|[?&])intro=1(?:&|$)/.test(qs);
-  try { if (!force && sessionStorage.getItem('svmIntroSeen') === '1') { dropIntro(); return; } } catch(e){}
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { dropIntro(); return; }
+  var diag = /(?:^|[?&])diag=1(?:&|$)/.test(qs);
   var v = document.getElementById('svmIntroV');
   if (!v) { dropIntro(); return; }
   var __t0 = Date.now(); window.__svmIntroLog = ['0 init']; function __lg(s){ try { window.__svmIntroLog.push((Date.now()-__t0) + ' ' + s); } catch(e){} }
@@ -284,6 +281,7 @@ body.si-lock{overflow:hidden !important;}
     document.body.classList.remove('si-lock');
     box.classList.add('hide');
     setTimeout(function(){ if (box && box.parentNode) box.parentNode.removeChild(box); }, 850);
+    if (diag) { try { document.title = 'INTRO ' + window.__svmIntroLog.join(' | '); } catch(e){} }
   }
 
   // интро стартует, когда видео реально пошло: логотип, подпись, музыка и таймер синхронны с огнём
@@ -293,7 +291,6 @@ body.si-lock{overflow:hidden !important;}
     __lg('begin');
     clearTimeout(waitTimer);
     box.classList.add('go');
-    try { if (!force) sessionStorage.setItem('svmIntroSeen','1'); } catch(e){}
     var p = a.play();
     if (p && p.then) { p.then(function(){ started = true; box.setAttribute('data-audio','on'); __lg('audio-on'); }).catch(function(){ __lg('audio-blocked'); }); }
     setTimeout(finish, 12200);
