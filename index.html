@@ -236,6 +236,87 @@
 <meta name="twitter:image" content="https://proxor69.github.io/svm/img/og-svm.jpg">
 </head>
 <body>
+<!-- СВМ · интро при входе на сайт: взрыв и огонь → логотип СВМ (13 с, музыка intro.mp3) -->
+<style>
+.svm-intro{position:fixed; inset:0; z-index:9999; background:#000; overflow:hidden; opacity:1; transition:opacity .8s ease;}
+.svm-intro.hide{opacity:0; pointer-events:none;}
+.svm-intro video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
+.svm-intro .si-halo{position:absolute; left:50%; top:50%; width:min(96vmin,860px); height:min(96vmin,860px); transform:translate(-50%,-50%); background:radial-gradient(closest-side, rgba(0,0,0,.62) 0%, rgba(0,0,0,.42) 40%, rgba(0,0,0,0) 72%); opacity:0; transition:opacity 1.4s ease; pointer-events:none;}
+.svm-intro.go .si-halo{opacity:1; transition-delay:4.4s;}
+.svm-intro .si-wrap{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; pointer-events:none; text-align:center; width:100%; padding:0 16px; box-sizing:border-box;}
+.svm-intro .si-logo{width:min(44vmin,420px); height:auto; opacity:0; transform:scale(.45); filter:drop-shadow(0 0 0 rgba(255,200,70,0)) drop-shadow(0 0 0 rgba(255,120,0,0)); transition:opacity .6s ease, transform 1.25s cubic-bezier(.16,1,.3,1), filter 1.2s ease;}
+.svm-intro.go .si-logo{opacity:1; transform:scale(1); filter:drop-shadow(0 0 16px rgba(255,205,80,.85)) drop-shadow(0 0 52px rgba(255,110,0,.55)); transition-delay:4.6s;}
+.svm-intro .si-tag{margin-top:16px; font:700 clamp(11px,1.7vmin,17px)/1.25 Arial,system-ui,sans-serif; letter-spacing:.34em; text-transform:uppercase; color:#f2c832; text-shadow:0 0 18px rgba(255,150,0,.65); opacity:0; transform:translateY(8px); transition:opacity .9s ease, transform .9s ease;}
+.svm-intro.go .si-tag{opacity:1; transform:none; transition-delay:6.1s;}
+.svm-intro .si-skip{position:absolute; right:18px; bottom:16px; z-index:2; padding:9px 16px; border:1px solid rgba(242,200,50,.55); border-radius:999px; background:rgba(0,0,0,.4); color:#f2c832; font:600 12px/1 Arial,system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; opacity:.7;}
+.svm-intro .si-skip:hover{opacity:1; background:rgba(242,200,50,.16);}
+body.si-lock{overflow:hidden !important;}
+@media (prefers-reduced-motion: reduce){ .svm-intro{display:none !important;} }
+</style>
+<div class="svm-intro" id="svmIntro" role="dialog" aria-label="СВМ — Связь Старого и Нового">
+  <video id="svmIntroV" src="img/intro-fire.mp4" muted playsinline preload="auto"></video>
+  <div class="si-halo"></div>
+  <div class="si-wrap">
+    <img class="si-logo" src="img/intro-logo.webp" alt="СВМ — Силачи всего мира" draggable="false">
+    <div class="si-tag">Связь Старого и Нового</div>
+  </div>
+  <button class="si-skip" id="svmIntroSkip" type="button">Пропустить</button>
+</div>
+<script>
+(function(){
+  var box = document.getElementById('svmIntro');
+  if (!box) return;
+  function dropIntro(){ try { if (box.parentNode) box.parentNode.removeChild(box); } catch(e){} }
+  var qs = location.search || '';
+  if (/(?:^|[?&])intro=0(?:&|$)/.test(qs)) { dropIntro(); return; }
+  var force = /(?:^|[?&])intro=1(?:&|$)/.test(qs);
+  try { if (!force && sessionStorage.getItem('svmIntroSeen') === '1') { dropIntro(); return; } } catch(e){}
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { dropIntro(); return; }
+  var v = document.getElementById('svmIntroV');
+  var skip = document.getElementById('svmIntroSkip');
+  if (!v) { dropIntro(); return; }
+  var __t0 = Date.now(); window.__svmIntroLog = ['0 init']; function __lg(s){ try { window.__svmIntroLog.push((Date.now()-__t0) + ' ' + s); } catch(e){} }
+  var a = new Audio('audio/intro.mp3');
+  a.preload = 'auto';
+  var ended = false, started = false, t0 = Date.now();
+
+  function finish(){
+    if (ended) return; ended = true;
+    __lg('finish v=' + Math.round(v.currentTime*10)/10);
+    try { a.pause(); } catch(e){}
+    try { v.pause(); } catch(e){}
+    document.body.classList.remove('si-lock');
+    box.classList.add('hide');
+    setTimeout(function(){ if (box && box.parentNode) box.parentNode.removeChild(box); }, 850);
+  }
+  // если браузер не разрешил автозапуск со звуком — включаем музыку с первого касания/клика синхронно с видео
+  function unlock(){
+    if (ended || started) return;
+    var t = (Date.now() - t0) / 1000;
+    if (t > 12.0) return;
+    try { a.currentTime = Math.max(0, t); } catch(e){}
+    var p = a.play();
+    if (p && p.then) { p.then(function(){ started = true; box.setAttribute('data-audio','on'); __lg('audio-on-unlock'); }).catch(function(){}); } else { started = true; box.setAttribute('data-audio','on'); }
+  }
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){ window.addEventListener(ev, unlock, { passive: true }); });
+
+  // страховка: если браузер приостановил видео в скрытой вкладке — догоняем, когда вкладка снова видна
+  v.addEventListener('playing', function(){ __lg('video-playing'); });
+  v.addEventListener('ended', function(){ __lg('video-ended'); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && !ended && v.paused) { try { v.play().catch(function(){}); } catch(e){} } });
+
+  skip.addEventListener('click', function(e){ e.stopPropagation(); finish(); });
+  document.body.classList.add('si-lock');
+
+  v.play().catch(function(){});
+  var p = a.play();
+  if (p && p.then) { p.then(function(){ started = true; box.setAttribute('data-audio','on'); __lg('audio-on'); }).catch(function(){ __lg('audio-blocked'); }); }
+  box.classList.add('go');
+  try { if (!force) sessionStorage.setItem('svmIntroSeen','1'); } catch(e){}
+  setTimeout(finish, 12200);
+})();
+</script>
+
 
 <header class="site">
   <div class="wrap headbar">
@@ -686,40 +767,6 @@ function imgToTexture(img){
 })();
 </script>
 
-<div class="gmodal" id="greetModal" role="dialog" aria-label="Приветствие от Кати">
-  <div class="gbox">
-    <button class="gclose" id="greetClose" aria-label="Закрыть">✕</button>
-    <video id="greetVideo" src="img/mascot-greeting.mp4" muted playsinline preload="auto"></video>
-    <div class="gsound" id="greetNote">Катя приветствует тебя</div>
-  </div>
-</div>
-<style>
-  .gmodal{position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center;
-    background:rgba(6,8,11,.82); backdrop-filter:blur(4px); padding:16px;}
-  .gmodal.show{display:flex;}
-  .gbox{position:relative; width:min(430px,92vw); border:1px solid var(--gold); border-radius:16px; overflow:hidden;
-    background:#0e1116; box-shadow:0 24px 70px rgba(0,0,0,.7);}
-  .gbox video{width:100%; height:auto; display:block;}
-  .gclose{position:absolute; top:10px; right:10px; z-index:2; width:36px; height:36px; border-radius:50%;
-    border:1px solid var(--gold); background:rgba(14,17,22,.8); color:var(--gold); font-size:16px; cursor:pointer;}
-  .gclose:hover{background:var(--gold); color:#111;}
-  .gsound{position:absolute; left:0; right:0; bottom:0; padding:8px; text-align:center; font-size:.75rem;
-    color:var(--muted); letter-spacing:.08em; text-transform:uppercase; pointer-events:none;}
-</style>
-<script>
-(function(){
-  var seen=false;
-  try{ seen=localStorage.getItem('svmKatyaGreet')==='1'; }catch(e){}
-  if(seen) return;
-  var m=document.getElementById('greetModal'), v=document.getElementById('greetVideo');
-  function close(){ try{ v.pause(); }catch(e){} m.classList.remove('show'); try{ localStorage.setItem('svmKatyaGreet','1'); }catch(e){} }
-  function open(){ m.classList.add('show'); var p=v.play(); if(p&&p.catch){ p.catch(function(){}); } }
-  v.addEventListener('ended', close);
-  document.getElementById('greetClose').onclick=close;
-  m.addEventListener('click', function(e){ if(e.target===m) close(); });
-  setTimeout(open, 700);
-})();
-</script>
 <script src="sidebar.js" defer></script>
 <script src="svm-auth.js?v=20261225" defer></script>
 <script src="katya-kb.js" defer></script>
