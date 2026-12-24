@@ -248,8 +248,6 @@
 .svm-intro.go .si-logo{opacity:1; transform:scale(1); filter:drop-shadow(0 0 16px rgba(255,205,80,.85)) drop-shadow(0 0 52px rgba(255,110,0,.55)); transition-delay:4.6s;}
 .svm-intro .si-tag{margin-top:16px; font:700 clamp(11px,1.7vmin,17px)/1.25 Arial,system-ui,sans-serif; letter-spacing:.34em; text-transform:uppercase; color:#f2c832; text-shadow:0 0 18px rgba(255,150,0,.65); opacity:0; transform:translateY(8px); transition:opacity .9s ease, transform .9s ease;}
 .svm-intro.go .si-tag{opacity:1; transform:none; transition-delay:6.1s;}
-.svm-intro .si-skip{position:absolute; right:18px; bottom:16px; z-index:2; padding:9px 16px; border:1px solid rgba(242,200,50,.55); border-radius:999px; background:rgba(0,0,0,.4); color:#f2c832; font:600 12px/1 Arial,system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; opacity:.7;}
-.svm-intro .si-skip:hover{opacity:1; background:rgba(242,200,50,.16);}
 body.si-lock{overflow:hidden !important;}
 @media (prefers-reduced-motion: reduce){ .svm-intro{display:none !important;} }
 </style>
@@ -260,7 +258,6 @@ body.si-lock{overflow:hidden !important;}
     <img class="si-logo" src="img/intro-logo.webp" alt="СВМ — Силачи всего мира" draggable="false">
     <div class="si-tag">Связь Старого и Нового</div>
   </div>
-  <button class="si-skip" id="svmIntroSkip" type="button">Пропустить</button>
 </div>
 <script>
 (function(){
@@ -273,7 +270,6 @@ body.si-lock{overflow:hidden !important;}
   try { if (!force && sessionStorage.getItem('svmIntroSeen') === '1') { dropIntro(); return; } } catch(e){}
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { dropIntro(); return; }
   var v = document.getElementById('svmIntroV');
-  var skip = document.getElementById('svmIntroSkip');
   if (!v) { dropIntro(); return; }
   var __t0 = Date.now(); window.__svmIntroLog = ['0 init']; function __lg(s){ try { window.__svmIntroLog.push((Date.now()-__t0) + ' ' + s); } catch(e){} }
   var a = new Audio('audio/intro.mp3');
@@ -305,7 +301,6 @@ body.si-lock{overflow:hidden !important;}
   v.addEventListener('ended', function(){ __lg('video-ended'); });
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && !ended && v.paused) { try { v.play().catch(function(){}); } catch(e){} } });
 
-  skip.addEventListener('click', function(e){ e.stopPropagation(); finish(); });
   document.body.classList.add('si-lock');
 
   v.play().catch(function(){});
