@@ -274,7 +274,7 @@ body.si-lock{overflow:hidden !important;}
   var __t0 = Date.now(); window.__svmIntroLog = ['0 init']; function __lg(s){ try { window.__svmIntroLog.push((Date.now()-__t0) + ' ' + s); } catch(e){} }
   var a = new Audio('audio/intro.mp3');
   a.preload = 'auto';
-  var ended = false, started = false, t0 = Date.now();
+  var ended = false, started = false, began = false, t0 = 0, waitTimer = null;
 
   function finish(){
     if (ended) return; ended = true;
@@ -285,9 +285,23 @@ body.si-lock{overflow:hidden !important;}
     box.classList.add('hide');
     setTimeout(function(){ if (box && box.parentNode) box.parentNode.removeChild(box); }, 850);
   }
+
+  // интро стартует, когда видео реально пошло: логотип, подпись, музыка и таймер синхронны с огнём
+  function begin(){
+    if (ended || began) return; began = true;
+    t0 = Date.now();
+    __lg('begin');
+    clearTimeout(waitTimer);
+    box.classList.add('go');
+    try { if (!force) sessionStorage.setItem('svmIntroSeen','1'); } catch(e){}
+    var p = a.play();
+    if (p && p.then) { p.then(function(){ started = true; box.setAttribute('data-audio','on'); __lg('audio-on'); }).catch(function(){ __lg('audio-blocked'); }); }
+    setTimeout(finish, 12200);
+  }
+
   // если браузер не разрешил автозапуск со звуком — включаем музыку с первого касания/клика синхронно с видео
   function unlock(){
-    if (ended || started) return;
+    if (ended || !began || started) return;
     var t = (Date.now() - t0) / 1000;
     if (t > 12.0) return;
     try { a.currentTime = Math.max(0, t); } catch(e){}
@@ -296,19 +310,15 @@ body.si-lock{overflow:hidden !important;}
   }
   ['pointerdown','touchstart','keydown'].forEach(function(ev){ window.addEventListener(ev, unlock, { passive: true }); });
 
-  // страховка: если браузер приостановил видео в скрытой вкладке — догоняем, когда вкладка снова видна
-  v.addEventListener('playing', function(){ __lg('video-playing'); });
+  v.addEventListener('playing', function(){ __lg('video-playing'); begin(); });
   v.addEventListener('ended', function(){ __lg('video-ended'); });
+  // страховка: если браузер приостановил видео в скрытой вкладке — догоняем, когда вкладка снова видна
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && !ended && v.paused) { try { v.play().catch(function(){}); } catch(e){} } });
 
   document.body.classList.add('si-lock');
-
   v.play().catch(function(){});
-  var p = a.play();
-  if (p && p.then) { p.then(function(){ started = true; box.setAttribute('data-audio','on'); __lg('audio-on'); }).catch(function(){ __lg('audio-blocked'); }); }
-  box.classList.add('go');
-  try { if (!force) sessionStorage.setItem('svmIntroSeen','1'); } catch(e){}
-  setTimeout(finish, 12200);
+  // если видео почему-то не стартовало за 6 секунд — всё равно показываем интро
+  waitTimer = setTimeout(begin, 6000);
 })();
 </script>
 
