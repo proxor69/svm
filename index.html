@@ -251,7 +251,7 @@
 body.si-lock{overflow:hidden !important;}
 </style>
 <div class="svm-intro" id="svmIntro" role="dialog" aria-label="СВМ — Связь Старого и Нового">
-  <video id="svmIntroV" src="img/intro-fire.mp4" muted playsinline preload="auto"></video>
+  <video id="svmIntroV" src="img/intro-fire.mp4" muted playsinline preload="auto" autoplay></video>
   <div class="si-halo"></div>
   <div class="si-wrap">
     <img class="si-logo" src="img/intro-logo.webp" alt="СВМ — Силачи всего мира" draggable="false">
@@ -269,14 +269,11 @@ body.si-lock{overflow:hidden !important;}
   var v = document.getElementById('svmIntroV');
   if (!v) { dropIntro(); return; }
   var __t0 = Date.now(); window.__svmIntroLog = ['0 init h=' + (document.hidden?1:0)]; function __lg(s){ try { window.__svmIntroLog.push((Date.now()-__t0) + ' ' + s); } catch(e){} }
-  var a = new Audio('audio/intro.mp3');
-  a.preload = 'auto';
-  var ended = false, started = false, began = false, t0 = 0, waitTimer = null;
+  var ended = false, began = false, waitTimer = null;
 
   function finish(){
     if (ended) return; ended = true;
     __lg('finish v=' + Math.round(v.currentTime*10)/10);
-    try { a.pause(); } catch(e){}
     try { v.pause(); } catch(e){}
     document.body.classList.remove('si-lock');
     box.classList.add('hide');
@@ -284,16 +281,19 @@ body.si-lock{overflow:hidden !important;}
     if (diag) { try { document.title = 'INTRO ' + window.__svmIntroLog.join(' | '); } catch(e){} }
   }
 
-  // интро стартует, когда видео реально пошло: логотип, подпись, музыка и таймер синхронны с огнём
+  // интро стартует, когда видео реально пошло: логотип, подпись и таймер синхронны с огнём
   function begin(){
     if (ended || began) return; began = true;
-    t0 = Date.now();
     __lg('begin');
     clearTimeout(waitTimer);
     box.classList.add('go');
-    var p = a.play();
-    if (p && p.then) { p.then(function(){ started = true; box.setAttribute('data-audio','on'); __lg('audio-on'); }).catch(function(){ __lg('audio-blocked'); }); }
     setTimeout(finish, 12200);
+  }
+
+  function startVideo(){
+    if (ended || began) return;
+    var pv = v.play();
+    if (pv && pv.catch) pv.catch(function(e){ __lg('vplay-err ' + (e && e.name ? e.name : e)); });
   }
 
   v.addEventListener('playing', function(){ __lg('video-playing'); begin(); });
@@ -301,13 +301,12 @@ body.si-lock{overflow:hidden !important;}
   v.addEventListener('canplay', function(){ __lg('canplay'); });
   v.addEventListener('error', function(){ __lg('video-error ' + (v.error ? v.error.code : '?')); });
   // страховка: если браузер приостановил видео в скрытой вкладке — догоняем, когда вкладка снова видна
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden && !ended && v.paused) { try { v.play().catch(function(){}); } catch(e){} } });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && !ended && v.paused) { startVideo(); } });
 
   document.body.classList.add('si-lock');
-  var pv = v.play();
-  if (pv && pv.catch) pv.catch(function(e){ __lg('vplay-err ' + (e && e.name ? e.name : e)); });
-  // если видео почему-то не стартовало за 6 секунд — всё равно показываем интро
-  waitTimer = setTimeout(begin, 6000);
+  startVideo();
+  // если видео почему-то не стартовало за 4.5 секунды — всё равно показываем интро
+  waitTimer = setTimeout(begin, 4500);
 })();
 </script>
 
