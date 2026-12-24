@@ -268,7 +268,7 @@ body.si-lock{overflow:hidden !important;}
   var diag = /(?:^|[?&])diag=1(?:&|$)/.test(qs);
   var v = document.getElementById('svmIntroV');
   if (!v) { dropIntro(); return; }
-  var __t0 = Date.now(); window.__svmIntroLog = ['0 init']; function __lg(s){ try { window.__svmIntroLog.push((Date.now()-__t0) + ' ' + s); } catch(e){} }
+  var __t0 = Date.now(); window.__svmIntroLog = ['0 init h=' + (document.hidden?1:0)]; function __lg(s){ try { window.__svmIntroLog.push((Date.now()-__t0) + ' ' + s); } catch(e){} }
   var a = new Audio('audio/intro.mp3');
   a.preload = 'auto';
   var ended = false, started = false, began = false, t0 = 0, waitTimer = null;
@@ -309,11 +309,14 @@ body.si-lock{overflow:hidden !important;}
 
   v.addEventListener('playing', function(){ __lg('video-playing'); begin(); });
   v.addEventListener('ended', function(){ __lg('video-ended'); });
+  v.addEventListener('canplay', function(){ __lg('canplay'); });
+  v.addEventListener('error', function(){ __lg('video-error ' + (v.error ? v.error.code : '?')); });
   // страховка: если браузер приостановил видео в скрытой вкладке — догоняем, когда вкладка снова видна
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && !ended && v.paused) { try { v.play().catch(function(){}); } catch(e){} } });
 
   document.body.classList.add('si-lock');
-  v.play().catch(function(){});
+  var pv = v.play();
+  if (pv && pv.catch) pv.catch(function(e){ __lg('vplay-err ' + (e && e.name ? e.name : e)); });
   // если видео почему-то не стартовало за 6 секунд — всё равно показываем интро
   waitTimer = setTimeout(begin, 6000);
 })();
