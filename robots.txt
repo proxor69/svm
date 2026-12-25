@@ -11,5 +11,6 @@ Disallow: /trainer-login.html
 Disallow: /trainer-room.html
 Disallow: /contract-final.html
 Disallow: /contract-svm.html
+Disallow: /product-grip.html
 
 Sitemap: https://proxor69.github.io/svm/sitemap.xml
