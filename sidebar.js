@@ -61,6 +61,7 @@
       ['Зал Легенд', 'legends.html'],
       ['Хоккей', 'hockey.html'],
       ['Турник и брусья', 'gimnastika.html'],
+      ['Атлас упражнений', 'uprazhneniya.html'],
       ['Хитрости золотой эры', 'hitr.html'],
       ['Видео', 'aliom.html'],
       ['Результаты', 'results.html'],
