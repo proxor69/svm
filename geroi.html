@@ -274,7 +274,9 @@ var autoTimer=setInterval(function(){ if(!playing&&!dragging) goTo(current+1); }
 // перетаскивание: сдвиг на карточку за полупротяжку
 var dragging=false,startX=0,startCur=0,lastDragDx=0;
 scene.addEventListener("pointerdown",function(e){
-  dragging=true; startX=e.clientX; startCur=current; lastDragDx=0; scene.setPointerCapture(e.pointerId);
+  dragging=true; startX=e.clientX; startCur=current; lastDragDx=0;
+  var card=e.target.closest("figure");
+  (card||scene).setPointerCapture(e.pointerId);
 });
 scene.addEventListener("pointermove",function(e){
   if(!dragging) return;
