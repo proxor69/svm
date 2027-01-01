@@ -18,6 +18,7 @@
 - Нормативы ЕВСК — `normativy.html`, проверка разряда — `evsk-check.html`
 - Рейтинг — `sy11.html`, питание — `food.html`, герои — `geroi.html`, зал легенд — `legends.html`, хоккей — `hockey.html`
 - Видео — `aliom.html`, результаты — `results.html`
+- Личный дневник прогресса — `silovoy-put.html` (данные сохраняются в localStorage браузера)
 - Сообщество — `community.html`, мессенджер «Филин» — `messenger.html`, кабинет — `room.html`, об авторе — `about.html`
 
 ## Как запустить локально

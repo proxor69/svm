@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Силовой путь — личный прогресс | СВМ</title>
+<meta name="description" content="Ставь силовую цель, записывай результаты и следи за прогрессом на наглядном графике.">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/png" sizes="256x256" href="favicon-256.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="canonical" href="https://proxor69.github.io/svm/silovoy-put.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="СВМ">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Силовой путь — личный прогресс | СВМ">
+<meta property="og:description" content="Ставь силовую цель, записывай результаты и следи за прогрессом на наглядном графике.">
+<meta property="og:url" content="https://proxor69.github.io/svm/silovoy-put.html">
+<meta property="og:image" content="https://proxor69.github.io/svm/img/og-svm.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Силовой путь — личный прогресс | СВМ">
+<meta name="twitter:description" content="Ставь силовую цель, записывай результаты и следи за прогрессом на наглядном графике.">
+<meta name="twitter:image" content="https://proxor69.github.io/svm/img/og-svm.jpg">
+<style>
+  :root{--bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#aeb8c7;--gold:#f2c832;--green:#65df9a;--red:#ff7f70}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.22}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.86),rgba(14,17,22,.96))}
+  button,input,select{font:inherit}
+  button,a{-webkit-tap-highlight-color:transparent}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1120px,100%);margin:0 auto;padding:0 22px}
+  .site-head{border-bottom:1px solid rgba(255,255,255,.08);background:rgba(14,17,22,.78);backdrop-filter:blur(16px)}
+  .head-inner{height:74px;display:flex;align-items:center}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:1.05rem}
+  .brand img{width:42px;height:42px;object-fit:contain;border-radius:10px}
+  .brand small{display:block;color:var(--muted);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase}
+  .back-link{margin-left:auto;color:var(--steel);font-size:.88rem}
+  .back-link:hover{color:var(--gold)}
+  main{padding-top:46px;padding-bottom:72px}
+  .eyebrow{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--gold)}
+  h1{max-width:760px;margin:12px 0 10px;font-size:clamp(2.35rem,6vw,4.4rem);line-height:.98;letter-spacing:-.055em;font-weight:950}
+  h1 span{color:var(--gold);text-shadow:0 0 35px rgba(242,200,50,.22)}
+  .intro{max-width:650px;color:var(--steel);font-size:1rem;margin:16px 0 28px}
+  .hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,46px);border:1px solid rgba(242,200,50,.24);border-radius:24px;background:radial-gradient(ellipse at 86% 12%,rgba(242,200,50,.16),transparent 36%),linear-gradient(135deg,rgba(31,37,47,.97),rgba(18,21,27,.97));box-shadow:0 24px 80px #0005}
+  .hero::after{content:"";position:absolute;width:340px;height:340px;border:1px solid rgba(242,200,50,.09);border-radius:50%;right:-140px;top:-190px;box-shadow:0 0 0 34px rgba(242,200,50,.025),0 0 0 70px rgba(242,200,50,.02);pointer-events:none}
+  .hero-top{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+  .field-label{display:block;margin-bottom:8px;color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+  select,input{width:100%;min-height:48px;color:var(--ink);background:#101319;border:1px solid #343a45;border-radius:10px;padding:10px 13px;outline:none}
+  select:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,200,50,.13)}
+  select{max-width:340px}
+  .hero-tag{display:flex;align-items:center;gap:9px;color:var(--steel);font-size:.76rem;white-space:nowrap}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+  .stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:27px}
+  .stat{min-height:112px;padding:18px;border:1px solid rgba(255,255,255,.075);border-radius:14px;background:rgba(8,10,14,.32)}
+  .stat-label{color:var(--muted);font-size:.72rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+  .stat-value{margin-top:7px;font-size:clamp(1.45rem,3vw,2.1rem);font-weight:900;letter-spacing:-.04em}
+  .stat-value small{font-size:.8rem;color:var(--steel);font-weight:650;letter-spacing:0}
+  .stat-sub{margin-top:1px;color:var(--steel);font-size:.75rem}
+  .up{color:var(--green)}.gold{color:var(--gold)}
+  .progress-wrap{position:relative;z-index:1;margin-top:18px}
+  .progress-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;color:var(--steel);font-size:.78rem}
+  .progress-track{height:9px;overflow:hidden;border-radius:99px;background:#0d1015;border:1px solid rgba(255,255,255,.08)}
+  .progress-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#d9a900,var(--gold),#fff1a7);box-shadow:0 0 18px rgba(242,200,50,.5);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:42px 0 14px}
+  .section-head h2{margin:0;font-size:1.2rem;letter-spacing:-.02em}
+  .section-head p{margin:4px 0 0;color:var(--muted);font-size:.81rem}
+  .chart-card,.panel{border:1px solid rgba(255,255,255,.08);border-radius:18px;background:linear-gradient(145deg,rgba(25,29,37,.96),rgba(19,22,28,.98));box-shadow:0 14px 40px #0003}
+  .chart-card{padding:20px 20px 12px}
+  .chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 3px 4px}
+  .chart-title{font-size:.95rem;font-weight:800}
+  .chart-legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.75rem}
+  .legend-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px #f2c83299}
+  .chart-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+  #progressChart{display:block;width:100%;min-width:560px;height:auto;min-height:220px}
+  .chart-empty{display:none;align-items:center;justify-content:center;min-height:220px;text-align:center;color:var(--muted);font-size:.9rem}
+  .chart-empty.show{display:flex}
+  .chart-empty b{display:block;color:var(--ink);font-size:1rem;margin-bottom:4px}
+  .chart-hint{margin:1px 5px 5px;color:#717a88;font-size:.73rem}
+  .lower-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;margin-top:18px}
+  .panel{padding:22px}
+  .panel h2{margin:0;font-size:1rem}
+  .panel-desc{margin:5px 0 18px;color:var(--muted);font-size:.8rem}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .form-grid .wide{grid-column:1/-1}
+  .save-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px}
+  .primary{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:46px;border:0;border-radius:10px;padding:10px 18px;color:#18150a;background:linear-gradient(135deg,#ffe47a,#e7b80b);font-weight:900;cursor:pointer;box-shadow:0 7px 22px rgba(242,200,50,.16);transition:transform .18s,filter .18s}
+  .primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+  .primary:focus-visible,.delete:focus-visible,.back-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .status{min-height:1.3em;color:var(--muted);font-size:.77rem}
+  .status.error{color:var(--red)}
+  .history{display:grid;gap:9px;max-height:300px;overflow:auto;padding-right:3px}
+  .history-empty{padding:20px 4px;text-align:center;color:var(--muted);font-size:.84rem}
+  .entry{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:11px 12px;border:1px solid rgba(255,255,255,.07);border-radius:11px;background:rgba(255,255,255,.025)}
+  .entry-date{color:var(--muted);font-size:.73rem}
+  .entry-note{overflow:hidden;color:var(--steel);font-size:.76rem;text-overflow:ellipsis;white-space:nowrap}
+  .entry-value{font-size:1rem;font-weight:850;white-space:nowrap}
+  .delete{width:31px;height:31px;border:1px solid #393e47;border-radius:8px;background:transparent;color:#9da4ae;font-size:1rem;cursor:pointer}
+  .delete:hover{border-color:var(--red);color:var(--red)}
+  .privacy{display:flex;gap:10px;align-items:flex-start;margin-top:17px;padding:13px 15px;border:1px solid rgba(174,184,199,.12);border-radius:11px;background:rgba(255,255,255,.025);color:var(--muted);font-size:.76rem}
+  .privacy span{color:var(--gold)}
+  footer{padding:22px 10px 6px;text-align:center;color:#747d89;font-size:.76rem}
+  @keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .hero,.chart-card,.panel{animation:reveal .55s both}
+  .panel:nth-child(2){animation-delay:.08s}
+  @media(max-width:720px){main{padding-top:34px}.hero-top{grid-template-columns:1fr}.hero-tag{grid-row:1}.stats{gap:8px}.stat{padding:13px;min-height:100px}.lower-grid{grid-template-columns:1fr}.section-head{margin-top:32px}}
+  @media(max-width:460px){.wrap{padding-left:15px;padding-right:15px}.head-inner{height:64px}.brand img{width:36px;height:36px}.back-link{font-size:.78rem}.hero{padding:21px 16px;border-radius:18px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1;min-height:88px}.stat:last-child .stat-value{display:inline-block;margin-right:8px}.stat:last-child .stat-sub{display:inline-block}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.panel{padding:18px}.chart-card{padding:15px 12px 10px}.entry{gap:8px;padding:10px}.entry-note{max-width:110px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html"><img src="logo-svm.jpg" alt="Логотип СВМ" decoding="async"><span>СВМ<small>Связь Старого и Нового</small></span></a>
+    <a class="back-link" href="index.html#razdely">← Все разделы</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="eyebrow">Твоя дисциплина · твоя история</div>
+  <h1>СИЛОВОЙ <span>ПУТЬ</span></h1>
+  <p class="intro">Большие результаты начинаются с маленьких отметок. Выбери движение, зафиксируй цель и наблюдай, как усилия складываются в прогресс.</p>
+
+  <section class="hero" aria-label="Сводка силового прогресса">
+    <div class="hero-top">
+      <div>
+        <label class="field-label" for="exercise">Моё движение</label>
+        <select id="exercise" aria-label="Выбери упражнение">
+          <option value="bench">Жим лёжа</option>
+          <option value="squat">Приседание</option>
+          <option value="deadlift">Становая тяга</option>
+          <option value="press">Жим стоя</option>
+          <option value="custom">Другое упражнение</option>
+        </select>
+      </div>
+      <div class="hero-tag"><span class="live-dot" aria-hidden="true"></span><span id="journeyState">Путь начинается</span></div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><div class="stat-label">Лучший результат</div><div class="stat-value" id="bestValue">— <small>кг</small></div><div class="stat-sub" id="bestSub">Твой следующий шаг ждёт</div></div>
+      <div class="stat"><div class="stat-label">Прирост</div><div class="stat-value up" id="gainValue">— <small>кг</small></div><div class="stat-sub" id="gainSub">От первой отметки</div></div>
+      <div class="stat"><div class="stat-label">До цели</div><div class="stat-value gold" id="goalValue">— <small>кг</small></div><div class="stat-sub" id="goalSub">Задай свою вершину</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-head"><span id="progressLabel">Прогресс к цели</span><strong id="progressPercent">0%</strong></div>
+      <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Прогресс к цели" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <div><h2>Каждый шаг имеет значение</h2><p>Твоя сила — в движении вперёд.</p></div>
+    <span class="chart-legend"><i class="legend-dot" aria-hidden="true"></i> результат, кг</span>
+  </div>
+  <section class="chart-card" aria-label="График прогресса">
+    <div class="chart-head"><span class="chart-title" id="chartTitle">Жим лёжа · прогресс</span><span class="chart-legend" id="chartCount">0 отметок</span></div>
+    <div class="chart-scroll"><svg id="progressChart" viewBox="0 0 900 300" role="img" aria-label="График личных результатов"></svg></div>
+    <div class="chart-empty" id="chartEmpty"><div><b>Здесь появится твоя история</b>Добавь первый результат — график оживёт.</div></div>
+    <p class="chart-hint">Записи отображаются в хронологическом порядке · шкала подстраивается под твои результаты</p>
+  </section>
+
+  <div class="lower-grid">
+    <section class="panel">
+      <h2>Зафиксировать результат</h2>
+      <p class="panel-desc">Честная отметка сегодня — точка опоры для следующего шага.</p>
+      <form id="entryForm">
+        <div class="form-grid">
+          <div><label class="field-label" for="result">Результат, кг</label><input id="result" name="result" type="number" min="0.1" max="2000" step="0.1" inputmode="decimal" placeholder="Например, 80" required></div>
+          <div><label class="field-label" for="entryDate">Дата</label><input id="entryDate" name="date" type="date" required></div>
+          <div class="wide"><label class="field-label" for="note">Заметка <span style="font-weight:500;letter-spacing:0;text-transform:none">(необязательно)</span></label><input id="note" name="note" type="text" maxlength="80" placeholder="Например, новый личный рекорд"></div>
+        </div>
+        <div class="save-row"><button class="primary" type="submit">Записать результат <span aria-hidden="true">↗</span></button><span class="status" id="formStatus" aria-live="polite"></span></div>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Моя вершина</h2>
+      <p class="panel-desc">Поставь цель для выбранного упражнения. Цель можно менять в любой момент.</p>
+      <form id="goalForm">
+        <div><label class="field-label" for="goalInput">Цель, кг</label><input id="goalInput" type="number" min="0.1" max="2000" step="0.1" inputmode="decimal" placeholder="Например, 100" required></div>
+        <div class="save-row"><button class="primary" type="submit">Обновить цель <span aria-hidden="true">◎</span></button><span class="status" id="goalStatus" aria-live="polite"></span></div>
+      </form>
+      <div class="privacy"><span aria-hidden="true">◆</span><span>Твои записи хранятся только в этом браузере и не отправляются на сервер. Очистка данных браузера удалит журнал.</span></div>
+    </section>
+  </div>
+
+  <div class="section-head"><div><h2>Летопись усилий</h2><p>Каждая тренировка — часть твоей истории.</p></div></div>
+  <section class="panel"><div class="history" id="history" aria-live="polite"></div></section>
+  <footer>СВМ — Связь Старого и Нового · Сила — это дисциплина.</footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  var KEY="svm_strength_path_v1";
+  var EXERCISES={bench:"Жим лёжа",squat:"Приседание",deadlift:"Становая тяга",press:"Жим стоя",custom:"Другое упражнение"};
+  var selected=document.getElementById("exercise");
+  var form=document.getElementById("entryForm");
+  var goalForm=document.getElementById("goalForm");
+  var dateInput=document.getElementById("entryDate");
+  var statusEl=document.getElementById("formStatus");
+  var goalStatus=document.getElementById("goalStatus");
+  var historyEl=document.getElementById("history");
+  var svg=document.getElementById("progressChart");
+  var ns="http://www.w3.org/2000/svg";
+  var storageAvailable=true;
+  var data={exercises:{}};
+  function dateToday(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+  function validData(parsed){
+    if(!parsed||typeof parsed!=="object"||!parsed.exercises||typeof parsed.exercises!=="object"||Array.isArray(parsed.exercises)) return false;
+    return Object.keys(parsed.exercises).every(function(key){
+      var item=parsed.exercises[key];
+      return Object.prototype.hasOwnProperty.call(EXERCISES,key)&&item&&typeof item==="object"&&Array.isArray(item.entries)&&
+        item.entries.every(function(entry){return entry&&typeof entry.value==="number"&&Number.isFinite(entry.value)&&entry.value>0&&entry.value<=2000&&typeof entry.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(entry.date)&&typeof entry.id==="string"&&(entry.note==null||typeof entry.note==="string");})&&
+        (item.goal==null||(typeof item.goal==="number"&&Number.isFinite(item.goal)&&item.goal>0&&item.goal<=2000));
+    });
+  }
+  try{
+    var saved=localStorage.getItem(KEY);
+    if(saved){var parsed=JSON.parse(saved);if(!validData(parsed))throw new Error("Сохранённые данные имеют неверный формат.");data=parsed;}
+  }catch(error){storageAvailable=false;showStorageError(error);}
+  function showStorageError(error){
+    var message=error&&error.name==="SecurityError"?"Браузер запретил доступ к локальному хранилищу. Разреши хранение данных для сайта, чтобы пользоваться дневником.":"Не удалось прочитать сохранённый дневник. Данные не перезаписывались.";
+    statusEl.textContent=message;statusEl.classList.add("error");
+  }
+  function persist(){
+    if(!storageAvailable)return false;
+    try{localStorage.setItem(KEY,JSON.stringify(data));return true;}
+    catch(error){statusEl.textContent="Не удалось сохранить результат: хранилище браузера недоступно или заполнено.";statusEl.classList.add("error");return false;}
+  }
+  function current(){return data.exercises[selected.value]||{goal:null,entries:[]};}
+  function ensureCurrent(){if(!data.exercises[selected.value])data.exercises[selected.value]={goal:null,entries:[]};return data.exercises[selected.value];}
+  function format(value){return Number(value).toLocaleString("ru-RU",{maximumFractionDigits:1});}
+  function displayDate(value){return new Date(value+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"});}
+  function el(name,attrs,parent){var node=document.createElementNS(ns,name);Object.keys(attrs||{}).forEach(function(key){node.setAttribute(key,attrs[key]);});if(parent)parent.appendChild(node);return node;}
+  function drawChart(entries,goal){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var empty=document.getElementById("chartEmpty"), scroll=svg.parentNode;
+    if(!entries.length){empty.classList.add("show");scroll.style.display="none";return;}
+    empty.classList.remove("show");scroll.style.display="";
+    var width=900,height=300,pad={l:58,r:28,t:26,b:48};
+    var values=entries.map(function(e){return e.value;});
+    var min=Math.min.apply(null,values.concat(goal?[goal]:[])),max=Math.max.apply(null,values.concat(goal?[goal]:[]));
+    var spread=Math.max(max-min,10),low=Math.max(0,Math.floor((min-spread*.2)/10)*10),high=Math.ceil((max+spread*.18)/10)*10;
+    if(high<=low)high=low+10;
+    var x=function(i){return entries.length===1?(width-pad.l-pad.r)/2+pad.l:pad.l+i*(width-pad.l-pad.r)/(entries.length-1);};
+    var y=function(v){return pad.t+(high-v)*(height-pad.t-pad.b)/(high-low);};
+    var defs=el("defs",{},svg),gradient=el("linearGradient",{id:"chartFill",x1:"0",x2:"0",y1:"0",y2:"1"},defs);
+    el("stop",{offset:"0%","stop-color":"#f2c832","stop-opacity":".27"},gradient);
+    el("stop",{offset:"100%","stop-color":"#f2c832","stop-opacity":"0"},gradient);
+    var glow=el("filter",{id:"chartGlow",x:"-50%",y:"-50%",width:"200%",height:"200%"},defs);
+    el("feGaussianBlur",{stdDeviation:"4",result:"blur"},glow);
+    var valuesGroup=el("g",{"font-family":"system-ui, sans-serif","font-size":"12",fill:"#8993a2"},svg);
+    for(var i=0;i<5;i++){
+      var val=low+(high-low)*i/4, yy=y(val);
+      el("line",{x1:pad.l,y1:yy,x2:width-pad.r,y2:yy,stroke:"#ffffff", "stroke-opacity":".075","stroke-dasharray":i===0?"0":"3 7"},svg);
+      el("text",{x:pad.l-12,y:yy+4,"text-anchor":"end"},valuesGroup).textContent=format(val);
+    }
+    if(goal&&goal>=low&&goal<=high){
+      el("line",{x1:pad.l,y1:y(goal),x2:width-pad.r,y2:y(goal),stroke:"#65df9a","stroke-opacity":".75","stroke-dasharray":"7 7","stroke-width":"1.5"},svg);
+      el("text",{x:width-pad.r,y:y(goal)-8,"text-anchor":"end",fill:"#65df9a","font-size":"11"},valuesGroup).textContent="ЦЕЛЬ · "+format(goal);
+    }
+    var points=entries.map(function(entry,index){return{x:x(index),y:y(entry.value),entry:entry};});
+    var line=points.map(function(point,index){return(index?"L":"M")+point.x.toFixed(1)+" "+point.y.toFixed(1);}).join(" ");
+    var area=line+" L "+points[points.length-1].x+" "+(height-pad.b)+" L "+points[0].x+" "+(height-pad.b)+" Z";
+    el("path",{d:area,fill:"url(#chartFill)"},svg);
+    var shadow=el("path",{d:line,fill:"none",stroke:"#f2c832","stroke-opacity":".35","stroke-width":"9","stroke-linecap":"round","stroke-linejoin":"round",filter:"url(#chartGlow)"},svg);
+    el("path",{d:line,fill:"none",stroke:"#f2c832","stroke-width":"3","stroke-linecap":"round","stroke-linejoin":"round"},svg);
+    points.forEach(function(point,index){
+      var c=el("circle",{cx:point.x,cy:point.y,r:index===points.length-1?"6":"4",fill:"#171a20",stroke:"#f2c832","stroke-width":"3"},svg);
+      var title=el("title",{},c);title.textContent=format(point.entry.value)+" кг · "+displayDate(point.entry.date);
+      if(index===points.length-1)el("text",{x:point.x,y:point.y-15,"text-anchor":"middle",fill:"#fff1a7","font-size":"12","font-weight":"700"},svg).textContent=format(point.entry.value)+" кг";
+      if(entries.length<=8||index===0||index===entries.length-1)el("text",{x:point.x,y:height-16,"text-anchor":"middle",fill:"#8993a2","font-size":"11"},svg).textContent=new Date(point.entry.date+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
+    });
+    document.getElementById("chartCount").textContent=entries.length+" "+plural(entries.length,["отметка","отметки","отметок"]);
+    document.getElementById("chartTitle").textContent=EXERCISES[selected.value]+" · прогресс";
+    svg.setAttribute("aria-label","График результатов упражнения «"+EXERCISES[selected.value]+"»: "+entries.map(function(e){return format(e.value)+" килограммов"}).join(", "));
+  }
+  function plural(n,forms){var n10=n%10,n100=n%100;return n100>=11&&n100<=14?forms[2]:n10===1?forms[0]:n10>=2&&n10<=4?forms[1]:forms[2];}
+  function renderHistory(entries){
+    historyEl.textContent="";
+    if(!entries.length){var empty=document.createElement("div");empty.className="history-empty";empty.textContent="Твой путь ещё не записан. Первая отметка задаст направление.";historyEl.appendChild(empty);return;}
+    entries.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id);}).forEach(function(entry){
+      var row=document.createElement("div");row.className="entry";
+      var details=document.createElement("div"),date=document.createElement("div"),note=document.createElement("div"),value=document.createElement("div"),remove=document.createElement("button");
+      date.className="entry-date";date.textContent=displayDate(entry.date);note.className="entry-note";note.textContent=entry.note||"Тренировка";details.append(date,note);
+      value.className="entry-value";value.textContent=format(entry.value)+" кг";
+      remove.type="button";remove.className="delete";remove.textContent="×";remove.setAttribute("aria-label","Удалить результат "+format(entry.value)+" кг от "+displayDate(entry.date));
+      remove.addEventListener("click",function(){if(!window.confirm("Удалить эту отметку из дневника?"))return;var previous=data;data=JSON.parse(JSON.stringify(data));data.exercises[selected.value].entries=data.exercises[selected.value].entries.filter(function(item){return item.id!==entry.id;});if(!persist()){data=previous;return;}render();});
+      row.append(details,value,remove);historyEl.appendChild(row);
+    });
+  }
+  function render(){
+    var item=current(),entries=item.entries.slice().sort(function(a,b){return a.date.localeCompare(b.date)||a.id.localeCompare(b.id);});
+    var best=entries.reduce(function(max,e){return Math.max(max,e.value);},0),first=entries.length?entries[0].value:0,gain=entries.length?best-first:0,goal=item.goal||0,remaining=goal?Math.max(0,goal-best):0,percent=goal?Math.min(100,Math.round(best/goal*100)):0;
+    document.getElementById("bestValue").innerHTML=best?format(best)+' <small>кг</small>':'— <small>кг</small>';
+    document.getElementById("bestSub").textContent=entries.length?displayDate(entries.reduce(function(last,e){return e.value>=best&&e.date>last?e.date:last;},entries[0].date)):"Твой следующий шаг ждёт";
+    document.getElementById("gainValue").innerHTML=entries.length?((gain>0?"+":"")+format(gain)+' <small>кг</small>'):'— <small>кг</small>';
+    document.getElementById("gainSub").textContent=entries.length>1?"От первого до лучшего результата":"От первой отметки";
+    document.getElementById("goalValue").innerHTML=goal?format(remaining)+' <small>кг</small>':'— <small>кг</small>';
+    document.getElementById("goalSub").textContent=goal?(remaining===0?"Вершина взята — задай новую!":"Цель: "+format(goal)+" кг"):"Задай свою вершину";
+    document.getElementById("progressPercent").textContent=goal?percent+"%":"—";
+    document.getElementById("progressLabel").textContent=goal?(remaining===0?"Цель достигнута!":"До цели "+format(remaining)+" кг"):"Прогресс к цели";
+    document.getElementById("progressFill").style.width=goal?percent+"%":"0%";
+    document.getElementById("progressTrack").setAttribute("aria-valuenow",goal?String(percent):"0");
+    document.getElementById("journeyState").textContent=entries.length?(remaining===0&&goal?"Цель достигнута":"Путь в движении"):"Путь начинается";
+    document.getElementById("goalInput").value=goal||"";
+    drawChart(entries,goal);renderHistory(entries);
+  }
+  selected.addEventListener("change",function(){statusEl.textContent="";statusEl.classList.remove("error");goalStatus.textContent="";goalStatus.classList.remove("error");render();});
+  form.addEventListener("submit",function(event){
+    event.preventDefault();statusEl.classList.remove("error");statusEl.textContent="";
+    if(!storageAvailable){statusEl.textContent="Сохранение недоступно: исправь проблему с хранилищем выше.";statusEl.classList.add("error");return;}
+    var value=Number(document.getElementById("result").value),date=dateInput.value,note=document.getElementById("note").value.trim();
+    if(!Number.isFinite(value)||value<=0||value>2000||!date||date>dateToday()){statusEl.textContent="Проверь результат и дату: значение должно быть положительным, дата — не в будущем.";statusEl.classList.add("error");return;}
+    var previous=data;data=JSON.parse(JSON.stringify(data));ensureCurrent().entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),value:value,date:date,note:note});
+    if(!persist()){data=previous;return;}
+    form.reset();dateInput.value=dateToday();statusEl.textContent="Отметка сохранена. Продолжай в своём ритме.";render();
+  });
+  goalForm.addEventListener("submit",function(event){
+    event.preventDefault();goalStatus.classList.remove("error");goalStatus.textContent="";
+    if(!storageAvailable){goalStatus.textContent="Сохранение недоступно.";goalStatus.classList.add("error");return;}
+    var value=Number(document.getElementById("goalInput").value);
+    if(!Number.isFinite(value)||value<=0||value>2000){goalStatus.textContent="Укажи цель от 0,1 до 2000 кг.";goalStatus.classList.add("error");return;}
+    var previous=data;data=JSON.parse(JSON.stringify(data));ensureCurrent().goal=value;
+    if(!persist()){data=previous;return;}
+    goalStatus.textContent="Цель обновлена. Шаг за шагом.";render();
+  });
+  dateInput.max=dateToday();dateInput.value=dateToday();render();
+})();
+</script>
+<script src="sidebar.js" defer></script>
+<script src="svm-auth.js?v=20261225" defer></script>
+<script src="katya-kb.js" defer></script>
+<script src="katya-ai-config.js?v=20261222" defer></script>
+<script src="katya-chat.js?v=20261227" defer></script>
+<script src="share.js?v=20261221" defer></script>
+</body>
+</html>

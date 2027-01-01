@@ -55,6 +55,7 @@
       ['Бодибилдинг', 'bodybuilding.html'],
       ['Сила хвата', 'grip.html'],
       ['Нормативы', 'normativy.html'],
+      ['Силовой путь', 'silovoy-put.html'],
       ['Рейтинг силы', 'sy11.html'],
       ['Питание', 'food.html'],
       ['Герои силы', 'geroi.html'],
