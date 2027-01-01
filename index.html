@@ -254,7 +254,7 @@ body.si-lock{overflow:hidden !important;}
   <video id="svmIntroV" src="img/intro-fire.mp4" muted playsinline preload="auto" autoplay></video>
   <div class="si-halo"></div>
   <div class="si-wrap">
-    <img class="si-logo" src="img/intro-logo.webp" alt="СВМ — Силачи всего мира" draggable="false">
+    <img class="si-logo" src="img/intro-logo.webp" alt="СВМ — Силачи всего мира" draggable="false" decoding="async">
     <div class="si-tag">Связь Старого и Нового</div>
   </div>
 </div>
@@ -314,7 +314,7 @@ body.si-lock{overflow:hidden !important;}
 <header class="site">
   <div class="wrap headbar">
     <a class="brand" href="#">
-      <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового">
+      <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового" decoding="async">
       <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
     </a>
 <nav aria-label="Разделы">
@@ -484,7 +484,7 @@ function firstCover(body){
     var e=function(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
     return '<h2>Лица силы</h2><div class="athletes">'+
       list.map(function(a){
-        return "<div class='athlete'><img src='"+a.img+"' alt='"+e(a.name)+"'><div class='cap'><b>"+e(a.name)+"</b>"+e(a.d)+"</div></div>";
+        return "<div class='athlete'><img src='"+a.img+"' alt='"+e(a.name)+"' loading='lazy' decoding='async'><div class='cap'><b>"+e(a.name)+"</b>"+e(a.d)+"</div></div>";
       }).join("")+"</div>";
   }
 
@@ -541,7 +541,7 @@ function renderList(){
     }
 reader.querySelector(".doc").innerHTML=
       '<button class="close" aria-label="Закрыть статью">×</button>'+
-      (cover?'<div class="art-cover"><img src="'+cover+'" alt=""></div>':'')+
+      (cover?'<div class="art-cover"><img src="'+cover+'" alt="" loading="lazy" decoding="async"></div>':'')+
       '<div class="meta"><span>'+p.num+'</span> · <span>'+p.cat+'</span></div>'+
       '<h1>'+p.title+'</h1>'+
       '<div class="headline"></div>'+

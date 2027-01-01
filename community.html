@@ -209,7 +209,7 @@ function renderModeration(){
       pend.forEach(function(s){ list.appendChild(modItem(s)); });
       return;
     }
-    sb.from("proposals").select("*").eq("status","pending").order("created_at",{ascending:false}).then(function(r){
+    sb.from("proposals").select("id,title,cat,body,name,status,created_at").eq("status","pending").order("created_at",{ascending:false}).then(function(r){
       list.innerHTML="";
       if(r.error){ list.innerHTML='<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
       if(!r.data.length){ list.innerHTML='<div class="msg" style="color:var(--muted)">Новых предложений нет.</div>'; return; }

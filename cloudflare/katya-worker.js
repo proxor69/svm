@@ -56,6 +56,10 @@ export default {
     const h = cors(origin);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405, h);
+    const proxyToken = env.SVM_KATYA_PROXY_TOKEN || '';
+    if (proxyToken.length < 32 || request.headers.get('X-SVM-Proxy-Token') !== proxyToken) {
+      return json({ error: 'unauthorized' }, 401, h);
+    }
 
     let body;
     try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, h); }

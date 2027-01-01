@@ -2,8 +2,8 @@
 --  ОДНОРАЗОВЫЙ SQL-скрипт для владельца Supabase
 --  (SQL-редактор в панели Supabase → SQL Editor → New query → Run)
 --  Делает «Живой зал славы» на /legends.html ОБЩИМ для всех
---  читателей сайта: каждый может вписать свою вершину,
---  удалять/править может только владелец (pronator69@tutamail.com).
+--  читателей сайта: каждый может вписать свою вершину;
+--  обновлять и удалять записи анонимные пользователи не могут.
 --  После выполнения просто переоткрой /legends.html — подписи
 --  «· для всех» покажет, что таблица найдена.
 -- ============================================================
@@ -18,25 +18,27 @@ CREATE TABLE IF NOT EXISTS public.hall_of_fame (
 
 ALTER TABLE public.hall_of_fame ENABLE ROW LEVEL SECURITY;
 
--- Читать стену может любой (включая анонимного гостя)
-CREATE POLICY "hall_reader_all"
-  ON public.hall_of_fame FOR SELECT
-  TO anon, authenticated, public
-  USING (true);
+DO $$
+DECLARE p record;
+BEGIN
+  FOR p IN
+    SELECT policyname FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'hall_of_fame'
+  LOOP
+    EXECUTE format('DROP POLICY %I ON public.hall_of_fame', p.policyname);
+  END LOOP;
+END $$;
 
--- Вписать свою вершину может любой (без входа) — вот это и есть
--- «живой» зал: люди сами публикуют рекорд, без модерации перед показом.
-CREATE POLICY "hall_insert_all"
-  ON public.hall_of_fame FOR INSERT
-  TO anon, authenticated, public
-  WITH CHECK (true);
+REVOKE ALL ON public.hall_of_fame FROM PUBLIC, anon, authenticated;
+GRANT SELECT (id, athlete, record, image_url, created_at), INSERT (athlete, record, image_url)
+  ON public.hall_of_fame TO anon, authenticated;
+GRANT DELETE ON public.hall_of_fame TO authenticated;
+GRANT USAGE ON SEQUENCE public.hall_of_fame_id_seq TO anon, authenticated;
 
--- Удалять/править — только владелец по e-mail (для админ-панели позже).
--- Пока удаления публично нет (безопасно), но заготовка готова:
-CREATE POLICY "hall_owner_delete"
-  ON public.hall_of_fame FOR DELETE
-  TO authenticated
-  USING (auth.email() = 'pronator69@tutamail.com');
+CREATE POLICY hall_read ON public.hall_of_fame FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY hall_submit ON public.hall_of_fame FOR INSERT TO anon, authenticated WITH CHECK (true);
+CREATE POLICY hall_owner_delete ON public.hall_of_fame FOR DELETE TO authenticated
+  USING (lower(coalesce((SELECT auth.jwt() ->> 'email'), '')) = 'pronator69@tutamail.com');
 
 -- Индекс для сортировки (скорость отдачи последних записей)
 CREATE INDEX IF NOT EXISTS idx_hall_of_fame_created

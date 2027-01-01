@@ -224,8 +224,8 @@
 
 <footer>СВМ (svm.ru) · Связь Старого и Нового · кабинет клиента</footer>
 
-<script src="api.js"></script>
-<script src="svm-store.js?v=20261224"></script>
+
+<script src="svm-store.js?v=20270101"></script>
 <script>
 // ==== Данные клиента — в localStorage (Тренер не видит пароль) ====
 const KEY='svm_room';
@@ -259,11 +259,20 @@ function mergeRemote(remote){
 }
 function pushRemote(){
   if(!room.email||!window.SVMStore||isTrainerView()) return Promise.resolve(null);
-  return SVMStore.saveRoom(room).then(function(res){
+  function applySavedRoom(res){
     var merged=res&&res.room;
     if(merged){ mergeRemote(merged); save(); render(); }
     return merged;
-  }).catch(function(){ return null; });
+  }
+  return SVMStore.saveRoom(room).then(applySavedRoom).catch(function(e){
+    if(!e||e.code!=='invite_required') return null;
+    var invite=prompt('Для облачной синхронизации попроси у тренера одноразовый код приглашения и введи его здесь. Код привязан к '+room.email+' и действует 24 часа.');
+    if(!invite){alert('Данные сохранены на этом устройстве. Для синхронизации понадобится код от тренера.');return null;}
+    return SVMStore.saveRoom(room,null,invite.trim()).then(applySavedRoom).catch(function(e){
+      alert(e&&e.code==='invite_required'?'Код приглашения неверный или уже истёк. Попроси новый код у тренера.':'Не удалось связаться с сервером; данные остались на этом устройстве.');
+      return null;
+    });
+  });
 }
 function pullRemote(){
   if(!room.email||!window.SVMStore||isTrainerView()) return Promise.resolve(null);
@@ -304,10 +313,6 @@ function enter(){
   room.tier=Number(room.tier)||1500;
   room.qa=room.qa||[];
   save();
-  // Пишем в rooms.json на GitHub — чтобы Тренер видел этот кабинет с любого устройства
-  if(typeof writeRoom==='function'){
-    writeRoom(email,room).catch(()=>{});
-  }
   render();
 }
 

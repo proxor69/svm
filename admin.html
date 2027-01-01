@@ -132,7 +132,7 @@
 
 <div class="wrap">
   <div class="brand">
-    <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового">
+    <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового" decoding="async">
     <div><span class="name">СВМ · Тренер</span><span class="sub">Админка · svm.ru</span></div>
   </div>
 
@@ -172,6 +172,7 @@
     <section id="tab-rooms" style="display:none">
       <h2 class="sec-title">Кабинеты клиентов <span class="cnt" id="roomsAll">0</span></h2>
       <p class="sec-hint">Нажми «Открыть» — посмотришь прогресс, выложишь тренировку, назначишь программу и уровень, ответишь на вопросы клиента.</p>
+      <button class="primary" type="button" onclick="createRoomInvite()">Создать приглашение клиенту</button>
       <div id="grid" class="list"><div class="empty-mini">Загрузка…</div></div>
     </section>
 
@@ -223,7 +224,7 @@
 
 <footer>СВМ (svm.ru) · Тренер · данные кабинетов и вопросы — с сервера, не для публикации</footer>
 
-<script src="svm-store.js?v=20261224"></script>
+<script src="svm-store.js?v=20270101"></script>
 <script>window.KATYA_CHAT_EMBED = 'ktHost';</script>
 <script src="katya-kb.js"></script>
 <script src="katya-ai-config.js?v=20261222"></script>
@@ -412,6 +413,18 @@ function renderRooms(){
       }).catch(function(){ alert('Не удалось удалить'); });
     });
     grid.appendChild(c);
+  });
+}
+
+function createRoomInvite(){
+  var email = (prompt('Email клиента, к которому будет привязан код:') || '').trim().toLowerCase();
+  if (!email) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Проверь email.'); return; }
+  store().adminRoomInvite(token, email).then(function(res){
+    prompt('Передай этот одноразовый код только клиенту (' + email + '). Он действует 24 часа:', res.code);
+    refreshAll();
+  }).catch(function(e){
+    alert((e && e.status === 409) ? 'Кабинет уже привязан к аккаунту.' : 'Не удалось создать приглашение: ' + ((e && e.message) || 'сеть'));
   });
 }
 

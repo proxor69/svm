@@ -168,7 +168,7 @@
   <!-- ============ ЭКРАН ВХОДА ============ -->
   <div class="screen on" id="sAuth">
     <div class="auth-wrap">
-      <img class="auth-logo" src="img/filyn-logo.webp" alt="Филин">
+      <img class="auth-logo" src="img/filyn-logo.webp" alt="Филин" decoding="async">
       <div class="auth-h1"><span>Филин</span></div>
       <div class="auth-sub">Личный мессенджер сообщества. Закрытая сеть — вход по приглашению.</div>
       <div class="auth-box">
@@ -189,7 +189,7 @@
   <!-- ============ ГЛАВНЫЙ ЭКРАН: чаты ============ -->
   <div class="screen" id="sMain">
     <div class="topbar">
-      <button class="icon-btn" id="btnMe" title="Профиль" style="padding:0;border-radius:50%;overflow:hidden;width:38px;height:38px;background:var(--panel2)"><img id="topAva" class="avatar" src="img/filyn-logo.webp" alt=""></button>
+      <button class="icon-btn" id="btnMe" title="Профиль" style="padding:0;border-radius:50%;overflow:hidden;width:38px;height:38px;background:var(--panel2)"><img id="topAva" class="avatar" src="img/filyn-logo.webp" alt="" decoding="async"></button>
       <div class="title">Филин</div>
       <button class="icon-btn" id="btnLogout" title="Выйти">⏻</button>
     </div>
@@ -256,7 +256,7 @@
 ===================================================================== */
 var sb=null, me=null, tab='chats', currentConv=null, currentType=null;
 var currentOther=null; // профиль собеседника в открытой переписке
-var presenceTimer=null, onlineIds={}, typingTimer=null;
+var presenceTimer=null, onlineTimer=null, onlineIds={}, typingTimer=null;
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -317,13 +317,21 @@ async function renderMain(){
   var c=await sb.from("dm_conversations").select("id,user_a,user_b");
   if(c.error){ box.innerHTML='<div class="empty-hint">Ошибка: '+esc(c.error.message)+'</div>'; return; }
   var convs=c.data||[];
+  var otherIds=Array.from(new Set(convs.map(function(conv){return conv.user_a===me.id?conv.user_b:conv.user_a;})));
+  var profileResult=otherIds.length
+    ? await sb.from("dm_profiles").select("id,nick,avatar_url").in("id",otherIds)
+    : {data:[],error:null};
+  if(profileResult.error){ box.innerHTML='<div class="empty-hint">Ошибка: '+esc(profileResult.error.message)+'</div>'; return; }
+  var profiles={};
+  (profileResult.data||[]).forEach(function(profile){profiles[profile.id]=profile;});
   var chats=[];
-  for (var i=0;i<convs.length;i++){
-    var conv=convs[i];
-    var otherId=conv.user_a===me.id?conv.user_b:conv.user_a;
-    var p=await sb.from("dm_profiles").select("id,nick,avatar_url").eq("id",otherId).maybeSingle();
-    var last=await sb.from("dm_messages").select("body,sender,created_at").eq("conversation",conv.id).order("created_at",{ascending:false}).limit(1);
-    chats.push({kind:'dm',conv:conv,other:p.data,last:(last.data&&last.data[0])||null});
+  for(var start=0;start<convs.length;start+=8){
+    var batch=await Promise.all(convs.slice(start,start+8).map(async function(conv){
+      var otherId=conv.user_a===me.id?conv.user_b:conv.user_a;
+      var last=await sb.from("dm_messages").select("body,sender,created_at").eq("conversation",conv.id).order("created_at",{ascending:false}).limit(1);
+      return {kind:'dm',conv:conv,other:profiles[otherId]||null,last:(last.data&&last.data[0])||null};
+    }));
+    chats=chats.concat(batch);
   }
   // группы
   var gm=await sb.from("dm_group_members").select("group_id").eq("user_id",me.id);
@@ -354,7 +362,6 @@ function renderChatList(box,chats){
       name=ch.other.nick; online=!!onlineIds[ch.other.id];
       var dir=storageUrl(ch.other.avatar_url);
       ava = dir? '<img class="ava" src="'+esc(dir)+'">' : '<div class="ava ph">'+esc(initials(name))+'</div>';
-      if(online) ava=ava.replace('class="ava','class="ava"').replace(">",'><span class="online-dot"></span>',1);
       if(ch.last) last=(ch.last.sender===me.id?'<span class="you">Вы: </span>':'')+esc(ch.last.body);
       time=fmtTime(ch.last?ch.last.created_at:null);
       el.onclick=function(){openChat(ch.conv.id,'dm',name);};
@@ -369,6 +376,10 @@ function renderChatList(box,chats){
     el.innerHTML='<div class="ava-wrap" style="position:relative;flex:0 0 auto">'+ava+'</div>'+
       '<div class="body"><div class="row1"><div class="name">'+esc(name)+'</div><div class="time">'+time+'</div></div>'+
       '<div class="row2"><div class="preview">'+last+'</div></div></div>';
+    if(ch.kind==='dm'){
+      el.dataset.userId=ch.other.id;
+      if(online){var dot=document.createElement('span');dot.className='online-dot';el.querySelector('.ava-wrap').appendChild(dot);}
+    }
     box.appendChild(el);
   });
 }
@@ -487,13 +498,26 @@ function heartbeat(){
 }
 function startPresence(){
   clearInterval(presenceTimer);
+  clearInterval(onlineTimer);
   if(!sb||!me)return;
   presenceTimer=setInterval(heartbeat,20000);
   heartbeat();
   try{
     sb.channel("presence").subscribe(function(s){
       if(s==="SUBSCRIBED"){
-        setInterval(function(){ sb.from("dm_presence").select("user_id,online").eq("online",true).then(function(r){ if(!r.error){onlineIds={};(r.data||[]).forEach(function(x){onlineIds[x.user_id]=true;}); try{renderMain();}catch(e){}}});},10000);
+        clearInterval(onlineTimer);
+        onlineTimer=setInterval(function(){
+          sb.from("dm_presence").select("user_id,online").eq("online",true).then(function(r){
+            if(r.error)return;
+            onlineIds={};
+            (r.data||[]).forEach(function(x){onlineIds[x.user_id]=true;});
+            document.querySelectorAll("#chatList .chat-item[data-user-id]").forEach(function(item){
+              var wrap=item.querySelector(".ava-wrap"), dot=wrap&&wrap.querySelector(".online-dot");
+              if(onlineIds[item.dataset.userId]&&!dot){dot=document.createElement("span");dot.className="online-dot";wrap.appendChild(dot);}
+              else if(!onlineIds[item.dataset.userId]&&dot)dot.remove();
+            });
+          });
+        },30000);
       }
     });
   }catch(e){ }

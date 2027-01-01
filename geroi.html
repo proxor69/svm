@@ -110,7 +110,7 @@
 <header class="site">
   <div class="wrap headbar">
     <a class="brand" href="index.html">
-      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <img src="logo-svm.jpg" alt="Логотип СВМ" decoding="async">
       <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
     </a>
     <nav aria-label="Разделы">
@@ -155,7 +155,7 @@
       <button class="bio-close" id="bioClose" type="button" aria-label="Закрыть биографию">×</button>
     </div>
     <div class="bio-main">
-      <img id="bioImage" alt="">
+      <img id="bioImage" alt="" decoding="async">
       <div class="bio-text" id="bioText"></div>
     </div>
     <div class="bio-sources" id="bioSources"></div>
@@ -231,6 +231,9 @@ HEROES.forEach(function(h,i){
     '<span class="badge">'+esc(h.medals[0])+'</span>'+
     '<div class="info"><div class="name">'+esc(h.name)+'</div><div class="nick">'+esc(h.nick)+'</div>'+
     (h.feat?'<div class="feat">'+esc(h.feat)+'</div>':'')+'</div>';
+  var image=figure.querySelector("img");
+  image.loading=i===current?"eager":"lazy";
+  image.decoding="async";
   figure.addEventListener("click",function(){openBiography(h);});
   figure.addEventListener("keydown",function(e){
     if(e.key==="Enter"||e.key===" "){e.preventDefault();openBiography(h);}

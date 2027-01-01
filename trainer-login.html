@@ -1,124 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Тренер · вход · СВМ (svm.ru)</title>
-<style>
-  :root{--bg:#016;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832}
-  *{box-sizing:border-box}html,body{margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
-  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.18}
-  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.82),rgba(14,17,22,.94))}
-  .wrap{max-width:460px;margin:6vh auto;padding:0 20px}
-  .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-  .brand img{height:46px;width:46px;object-fit:contain;border-radius:10px;border:1px solid var(--line)}
-  .brand .name{font-weight:800;font-size:1.2rem}.brand .sub{display:block;font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
-  h1{margin:0 0 4px;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.1;font-weight:900;font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;text-transform:uppercase}
-  .kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px}
-  .card + .card{margin-top:14px}
-  label{display:block;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 4px}
-  input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:11px 12px;font-size:.95rem;font-family:inherit}
-  input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-  .btn{display:block;text-align:center;text-decoration:none;background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;width:100%;margin-top:16px;font-size:.95rem;font-family:inherit}
-  .btn:hover{filter:brightness(1.05)}.btn:disabled{background:var(--panel2);color:var(--muted);border-color:var(--line);cursor:not-allowed}
-  .btn.ghost{background:transparent;color:var(--muted);border-color:var(--line);text-transform:none;letter-spacing:0;font-weight:700}
-  .btn.ghost:hover{color:#fff}
-  .err{color:#ff8a8a;font-size:.85rem;margin-top:10px;min-height:1.2em}
-  .hint{color:var(--muted);font-size:.8rem;margin-top:14px;line-height:1.5}
-  .who{font-size:1rem;margin-top:4px}
-  .who b{color:var(--gold)}
-  details.more{margin-top:22px;color:var(--muted);font-size:.86rem}
-  details.more summary{cursor:pointer;padding:10px 0;color:var(--steel)}
-  details.more summary:hover{color:#fff}
-  details.more .card{margin-top:8px;padding:20px}
-  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;text-align:center}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0;url=admin.html">
+  <title>Вход тренера — СВМ</title>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand"><img src="logo-svm.jpg" alt="СВМ (svm.ru)"><div><span class="name">СВМ · Тренер</span><span class="sub">Вход в админку</span></div></div>
-  <span class="kicker">Вход тренера</span>
-  <h1>Аккаунт тренера</h1>
-
-  <div class="card" id="acc-box">
-    <label for="email">Email</label>
-    <input id="email" type="email" placeholder="you@mail.ru" autocomplete="username">
-    <label for="pass">Пароль</label>
-    <input id="pass" type="password" placeholder="Пароль" autocomplete="current-password">
-    <button class="btn" id="goAcc">Войти</button>
-    <div class="err" id="accErr"></div>
-    <div class="hint">После входа откроется админка: все кабинеты клиентов и сообщения. Сайт статический — проверка пароля идёт в браузере, это защита от случайных людей, а не полноценная охрана.</div>
-  </div>
-
-  <div class="card" id="done-box" style="display:none">
-    <div class="who">Вы вошли как <b id="accWho"></b></div>
-    <a class="btn" href="admin.html">Открыть админку</a>
-    <button class="btn ghost" id="accOut">Выйти</button>
-  </div>
-
-  <details class="more">
-    <summary>Войти по коду комнаты (другие тренеры)</summary>
-    <div class="card">
-      <label>Код комнаты (Тренер дал клиенту)</label>
-      <input id="code" placeholder="например: svm-2026-ivan" autocomplete="off">
-      <label>Имя тренера (как подписать ответы)</label>
-      <input id="who" placeholder="Тренер Иван" autocomplete="off">
-      <button class="btn" id="go" disabled>Войти в комнату</button>
-      <div class="err" id="err"></div>
-      <div class="hint">Код — тот же, что ты выслал клиенту в мессенджере. Без кода комната не откроется. Не пароль — код общий для всех клиентов этой комнаты.</div>
-    </div>
-  </details>
-</div>
-<footer>СВМ (svm.ru) · Тренер · вход</footer>
-<script src="trainer-auth.js"></script>
-<script>
-const emailIn=document.getElementById('email'),passIn=document.getElementById('pass'),goAcc=document.getElementById('goAcc'),accErr=document.getElementById('accErr'),accBox=document.getElementById('acc-box'),doneBox=document.getElementById('done-box');
-
-function showDone(acc){
-  accBox.style.display='none';
-  doneBox.style.display='block';
-  document.getElementById('accWho').textContent=acc.name+' · '+acc.email;
-}
-
-function doAccLogin(){
-  accErr.textContent='';
-  if(!window.TrainerAuth){accErr.textContent='Не загрузился trainer-auth.js — обнови страницу.';return;}
-  goAcc.disabled=true;
-  TrainerAuth.login(emailIn.value,passIn.value).then(function(acc){
-    goAcc.disabled=false;
-    passIn.value='';
-    showDone(acc);
-    location.href='admin.html';
-  }).catch(function(e){
-    goAcc.disabled=false;
-    accErr.textContent=typeof e==='string'?e:'Не удалось войти. Попробуй ещё раз.';
-  });
-}
-function accCheck(){goAcc.disabled=!(emailIn.value.trim()&&passIn.value);}
-emailIn.addEventListener('input',accCheck);passIn.addEventListener('input',accCheck);
-passIn.addEventListener('keydown',function(e){if(e.key==='Enter'&&!goAcc.disabled)doAccLogin();});
-goAcc.addEventListener('click',doAccLogin);
-document.getElementById('accOut').addEventListener('click',function(){
-  if(window.TrainerAuth)TrainerAuth.logout();
-  location.reload();
-});
-accCheck();
-(function(){
-  var acc=window.TrainerAuth&&TrainerAuth.current();
-  if(acc)showDone(acc);
-})();
-
-const code=document.getElementById('code'),who=document.getElementById('who'),go=document.getElementById('go'),err=document.getElementById('err');
-function check(){go.disabled=!(code.value.trim()&&who.value.trim());}
-code.addEventListener('input',check);who.addEventListener('input',check);
-go.addEventListener('click',()=>{
-  const c=code.value.trim(),w=who.value.trim();
-  if(!c||!w)return;
-  try{localStorage.setItem('svm_trainer_code',c);localStorage.setItem('svm_trainer_who',w);}catch(e){}
-  location.href='trainer-room.html?code='+encodeURIComponent(c);
-});
-</script>
+  <p>Старая форма входа отключена. <a href="admin.html">Перейти к защищённой админке</a>.</p>
+  <script>location.replace("admin.html");</script>
 </body>
 </html>

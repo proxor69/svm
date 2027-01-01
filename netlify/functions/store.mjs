@@ -1,6 +1,6 @@
 // svm-katya-netlify — серверное хранилище сайта СВМ (Netlify Functions v2, Netlify Blobs).
 // Хранит: сообщения со страницы «Написать мне» (svm_inbox) и кабинеты клиентов (svm_rooms).
-// Секретов в коде нет: вход тренера проверяется по SHA-256-хешам паролей (как в trainer-auth.js).
+// Секреты и PBKDF2-хеш пароля тренера задаются только в переменных Netlify.
 // Действия (?action=...):
 //   POST login         {email, pass} -> {token, user}             (только учётка тренера/автора)
 //   POST inbox_add     {id,kind,name,contact,text,plan,date} -> {ok,id}   (публично)
@@ -9,6 +9,7 @@
 //   POST inbox_del     (X-SVM-Token) {id} -> {ok}
 //   POST room_get      {email, key} -> {room}   (key — секрет аккаунта сайта, см. SVMAuth.secret())
 //   POST room_save     {email, key, room} -> {ok, room}  (клиент сохраняет свой кабинет)
+//   POST room_invite   (X-SVM-Token) {email} -> {code}   (одноразовое приглашение на 24 часа)
 //   POST room_admin    (X-SVM-Token) {email, patch} -> {ok, room}  (тренер меняет любой кабинет)
 //   POST room_del      (X-SVM-Token) {email} -> {ok}
 //   GET  all           (X-SVM-Token) -> {items: [room,...]}
@@ -18,14 +19,11 @@ import { getStore } from '@netlify/blobs';
 
 const ORIGIN_RE = /^https:\/\/proxor69\.github\.io$|^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
 const TRAINER = { email: 'pronator69@tutamail.com', name: 'Прохор', role: 'Автор' };
-const TRAINER_SALT = 'svm69tr';
-const TRAINER_HASHES = [
-  '694e5a526e525992b6e909c56b22e418a0be6d729641853653d0733c7dc8552d',
-  'e76b19ada6ab9f9fd068e854e268326df5da5b10d78c43f45ecf35898337eda0'
-];
-const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const TRAINER_HASH_ITERATIONS = 310000;
 
 const hits = new Map();
+const loginAttempts = new Map();
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_IP = 40;
 const RATE_GLOBAL = 1200;
@@ -45,6 +43,20 @@ function limited(ip) {
   let total = 0;
   for (const v of hits.values()) total += v.length;
   return total > RATE_GLOBAL;
+}
+
+function loginLimited(ip) {
+  const now = Date.now();
+  const attempts = (loginAttempts.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (attempts.length >= 5) { loginAttempts.set(ip, attempts); return true; }
+  attempts.push(now);
+  loginAttempts.set(ip, attempts);
+  if (loginAttempts.size > 3000) {
+    for (const [key, values] of loginAttempts) {
+      if (!values.length || now - values[values.length - 1] > RATE_WINDOW_MS) loginAttempts.delete(key);
+    }
+  }
+  return false;
 }
 
 function cors(origin) {
@@ -86,31 +98,67 @@ function b64urlDecode(s) {
 }
 
 function getSecret() {
-  return process.env.SVM_TOKEN_SECRET || 'svm-store-2026-12-token-secret';
+  const secret = process.env.SVM_TOKEN_SECRET || '';
+  return secret.length >= 32 ? secret : null;
+}
+
+function bytesToHex(bytes) {
+  return Array.from(new Uint8Array(bytes)).map((b) => ('0' + b.toString(16)).slice(-2)).join('');
+}
+
+function hexToBytes(hex) {
+  if (!/^(?:[a-f0-9]{2})+$/i.test(hex)) return null;
+  return Uint8Array.from(hex.match(/.{2}/g), (byte) => parseInt(byte, 16));
+}
+
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
 async function signToken(payload) {
+  const secret = getSecret();
+  if (!secret) throw new Error('Admin authentication is not configured');
   const body = b64urlEncode(payload);
-  const sig = await sha256hex(getSecret() + '|' + body);
-  return body + '.' + sig;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
+  return body + '.' + bytesToHex(signature);
 }
 
 async function verifyToken(token) {
+  const secret = getSecret();
+  if (!secret) return null;
   const t = String(token || '');
   const i = t.lastIndexOf('.');
   if (i <= 0) return null;
   const body = t.slice(0, i), sig = t.slice(i + 1);
-  const exp = await sha256hex(getSecret() + '|' + body);
-  if (exp !== sig) return null;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  const signature = hexToBytes(sig);
+  if (!signature || !await crypto.subtle.verify('HMAC', key, signature, new TextEncoder().encode(body))) return null;
   const p = b64urlDecode(body);
-  if (!p || !p.e || Date.now() - Number(p.iat || 0) > TOKEN_TTL_MS) return null;
+  const now = Date.now();
+  const issued = Number(p && p.iat);
+  if (!p || p.e !== TRAINER.email || p.r !== TRAINER.role || !Number.isFinite(issued) ||
+      issued > now + 60000 || now - issued > TOKEN_TTL_MS) return null;
   return p;
 }
 
+async function trainerPasswordMatches(pass) {
+  const salt = hexToBytes(process.env.SVM_TRAINER_PASSWORD_SALT || '');
+  const expected = hexToBytes(process.env.SVM_TRAINER_PASSWORD_HASH || '');
+  const password = String(pass || '');
+  if (password.length < 12 || !salt || salt.length < 16 || !expected || expected.length !== 32) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: TRAINER_HASH_ITERATIONS }, key, 256);
+  return timingSafeEqual(bytesToHex(bits), bytesToHex(expected));
+}
+
 async function trainerLogin(email, pass) {
+  if (!getSecret()) return null;
   if (String(email || '').trim().toLowerCase() !== TRAINER.email) return null;
-  const h = await sha256hex(TRAINER_SALT + '|' + String(pass || '').trim().toLowerCase());
-  if (!TRAINER_HASHES.includes(h)) return null;
+  if (!await trainerPasswordMatches(pass)) return null;
   const token = await signToken({ e: TRAINER.email, n: TRAINER.name, r: TRAINER.role, iat: Date.now() });
   return { token, user: { email: TRAINER.email, name: TRAINER.name, role: TRAINER.role } };
 }
@@ -119,11 +167,28 @@ function store(name) {
   return getStore({ name, consistency: 'strong' });
 }
 
+async function readAllJson(s) {
+  const { blobs } = await s.list();
+  const values = [];
+  for (let i = 0; i < blobs.length; i += 25) {
+    const batch = await Promise.all(blobs.slice(i, i + 25).map((blob) =>
+      s.get(blob.key, { type: 'json' }).catch(() => null)
+    ));
+    values.push(...batch.filter(Boolean));
+  }
+  return values;
+}
+
 const R = 'svm_rooms';
 const IN = 'svm_inbox';
 const normEmail = (email) => String(email || '').trim().toLowerCase();
 const roomKey = (email) => { const e = normEmail(email); return e ? 'r_' + e : ''; };
 const msgKey = (id) => 'm_' + String(id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+function randomHex(bytes) {
+  const value = new Uint8Array(bytes);
+  crypto.getRandomValues(value);
+  return bytesToHex(value);
+}
 
 const clean = (v, n) => String(v == null ? '' : v).slice(0, n);
 const TIERS = [0, 500, 1000, 1500, 5000];
@@ -197,7 +262,7 @@ async function authClient(s, email, key) {
   const rec = await s.get(k, { type: 'json' }).catch(() => null);
   if (!rec || !rec.auth) return null;
   const h = await sha256hex('room|' + k + '|' + String(key || ''));
-  return h === rec.auth ? rec : null;
+  return timingSafeEqual(h, rec.auth) ? rec : null;
 }
 
 export default async (req) => {
@@ -207,7 +272,7 @@ export default async (req) => {
 
   const url = new URL(req.url);
   const action = url.searchParams.get('action') || '';
-  const ip = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || 'unknown';
+  const ip = req.headers.get('x-nf-client-connection-ip') || 'unknown';
   if (limited(ip)) return json({ error: 'rate limit' }, 429, origin);
 
   let body = {};
@@ -229,6 +294,7 @@ export default async (req) => {
 
     if (action === 'login') {
       if (req.method !== 'POST') return json({ error: 'POST only' }, 405, origin);
+      if (loginLimited(ip)) return json({ error: 'rate limit' }, 429, origin);
       const res = await trainerLogin(body.email, body.pass);
       if (!res) return json({ error: 'bad credentials' }, 401, origin);
       return json(res, 200, origin);
@@ -237,7 +303,7 @@ export default async (req) => {
     if (action === 'inbox_add') {
       if (req.method !== 'POST') return json({ error: 'POST only' }, 405, origin);
       const rec = {
-        id: clean(body.id, 60).replace(/[^a-zA-Z0-9_-]/g, '') || (Date.now() + '-' + Math.random().toString(36).slice(2, 7)),
+        id: 'in-' + randomHex(24),
         kind: clean(body.kind, 60) || 'Вопрос',
         name: clean(body.name, 80),
         contact: clean(body.contact, 160),
@@ -255,8 +321,7 @@ export default async (req) => {
     if (action === 'inbox') {
       if (!(await getToken())) return json({ error: 'unauthorized' }, 401, origin);
       const s = store(IN);
-      const { blobs } = await s.list();
-      const items = (await Promise.all(blobs.map((b) => s.get(b.key, { type: 'json' }).catch(() => null)))).filter(Boolean);
+      const items = await readAllJson(s);
       items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
       return json({ items }, 200, origin);
     }
@@ -277,7 +342,7 @@ export default async (req) => {
     if (action === 'room_get') {
       if (req.method !== 'POST') return json({ error: 'POST only' }, 405, origin);
       const email = normEmail(body.email);
-      if (!email) return json({ error: 'email required' }, 400, origin);
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'valid email required' }, 400, origin);
       const s = store(R);
       const rec = await authClient(s, email, body.key);
       if (!rec) return json({ error: 'bad credentials' }, 401, origin);
@@ -288,15 +353,24 @@ export default async (req) => {
       if (req.method !== 'POST') return json({ error: 'POST only' }, 405, origin);
       const email = normEmail(body.email);
       const key = String(body.key || '');
-      if (!email || !key) return json({ error: 'email and key required' }, 400, origin);
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !key) return json({ error: 'valid email and key required' }, 400, origin);
       const s = store(R);
       const k = roomKey(email);
       let rec = await authClient(s, email, key);
       if (!rec) {
-        // новый кабинет: ключ аккаунта сайта (хеш из SVMAuth) проверяем по повторному сохранению
         const existing = await s.get(k, { type: 'json' }).catch(() => null);
         if (existing && existing.auth) return json({ error: 'bad credentials' }, 401, origin);
-        rec = { email, auth: await sha256hex('room|' + k + '|' + key), room: {}, created: Date.now() };
+        const invite = String(body.invite || '').trim();
+        const inviteHash = invite ? await sha256hex('room-invite|' + k + '|' + invite) : '';
+        if (!existing || !existing.inviteHash || !Number.isFinite(existing.inviteExpires) ||
+            existing.inviteExpires <= Date.now() ||
+            !timingSafeEqual(existing.inviteHash, inviteHash)) {
+          return json({ error: 'A valid trainer invitation is required', code: 'invite_required' }, 403, origin);
+        }
+        rec = existing;
+        rec.auth = await sha256hex('room|' + k + '|' + key);
+        delete rec.inviteHash;
+        delete rec.inviteExpires;
       }
       const inc = sanitizeRoom(Object.assign({}, body.room || {}, { email }));
       rec.room = sanitizeRoom(mergeClientRoom(rec.room || {}, inc));
@@ -304,6 +378,23 @@ export default async (req) => {
       rec.updated = Date.now();
       await s.setJSON(k, rec);
       return json({ ok: true, room: rec.room }, 200, origin);
+    }
+
+    if (action === 'room_invite') {
+      if (!(await getToken())) return json({ error: 'unauthorized' }, 401, origin);
+      if (req.method !== 'POST') return json({ error: 'POST only' }, 405, origin);
+      const email = normEmail(body.email);
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'valid email required' }, 400, origin);
+      const s = store(R);
+      const k = roomKey(email);
+      const rec = await s.get(k, { type: 'json' }).catch(() => null) || { email, room: { email }, created: Date.now() };
+      if (rec.auth) return json({ error: 'account is already linked' }, 409, origin);
+      const code = randomHex(24);
+      rec.email = email;
+      rec.inviteHash = await sha256hex('room-invite|' + k + '|' + code);
+      rec.inviteExpires = Date.now() + 24 * 60 * 60 * 1000;
+      await s.setJSON(k, rec);
+      return json({ code, expiresAt: rec.inviteExpires }, 200, origin);
     }
 
     if (action === 'room_admin') {
@@ -338,18 +429,15 @@ export default async (req) => {
     if (action === 'all') {
       if (!(await getToken())) return json({ error: 'unauthorized' }, 401, origin);
       const s = store(R);
-      const { blobs } = await s.list();
-      const items = [];
-      for (const b of blobs) {
-        const rec = await s.get(b.key, { type: 'json' }).catch(() => null);
-        if (rec && rec.room) items.push(rec.room);
-      }
+      const records = await readAllJson(s);
+      const items = records.filter((rec) => rec && rec.room).map((rec) => rec.room);
       items.sort((a, b) => (b.updated || 0) - (a.updated || 0));
       return json({ items }, 200, origin);
     }
 
     return json({ error: 'unknown action' }, 400, origin);
   } catch (e) {
-    return json({ error: 'server error', detail: String((e && e.message) || e).slice(0, 200) }, 500, origin);
+    console.error('SVM store request failed', e);
+    return json({ error: 'server error' }, 500, origin);
   }
 };

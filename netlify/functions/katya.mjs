@@ -60,9 +60,15 @@ export default async (req) => {
   if (!body || !Array.isArray(body.messages) || !body.messages.length) return json({ error: 'messages required' }, 400, origin);
 
   try {
+    const workerToken = process.env.SVM_KATYA_PROXY_TOKEN || '';
+    if (workerToken.length < 32) return json({ error: 'AI proxy is not configured' }, 503, origin);
     const r = await fetch(WORKER_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Origin': WORKER_ORIGIN },
+      headers: {
+        'Content-Type': 'application/json',
+        'Origin': WORKER_ORIGIN,
+        'X-SVM-Proxy-Token': workerToken
+      },
       body: JSON.stringify(body)
     });
     const text = await r.text();

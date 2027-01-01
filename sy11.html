@@ -85,7 +85,7 @@
 <header class="site">
   <div class="wrap headbar">
     <a class="brand" href="index.html">
-      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <img src="logo-svm.jpg" alt="Логотип СВМ" decoding="async">
       <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
     </a>
     <nav aria-label="Разделы">
@@ -264,16 +264,14 @@ async function renderRank(ex){
   renderTabs(active);
   var box=$("rankTable");
   box.innerHTML='<div class="empty">Загрузка…</div>';
-  var r=await sb.from("records").select("*").order("value",{ascending:false}).limit(30);
+  var r=await sb.from("records").select("id,name,exercise,value,unit,created_at").order("value",{ascending:false}).limit(30);
   if(r.error){ box.innerHTML='<div class="empty">'+esc(r.error.message)+'</div>'; return; }
   var list=(r.data||[]).filter(function(x){ return x.exercise===active; }).sort(function(a,b){ return b.value-a.value; });
   if(!list.length){ box.innerHTML='<div class="empty">Пока нет записей по «'+esc(active)+'». Будь первым!</div>'; return; }
-  var sess=sb.auth.getSession();
-  var myEmail=(sess&&sess.data&&sess.data.session)?sess.data.session.user.email:null;
   var html='<table><tr><th>#</th><th>Имя</th><th>Результат</th><th>Дата</th></tr>';
   list.forEach(function(x,i){
     var place=i+1;
-    html+='<tr class="'+(place<=3||x.user_email===myEmail?"top ":"")+''+(x.user_email===myEmail?"my-row":"")+'"><td>'+place+'</td><td>'+esc(x.name)+'</td><td>'+x.value+(x.unit?" "+esc(x.unit):"")+'</td><td>'+new Date(x.created_at).toLocaleDateString("ru-RU")+'</td></tr>';
+    html+='<tr class="'+(place<=3?"top":"")+'"><td>'+place+'</td><td>'+esc(x.name)+'</td><td>'+x.value+(x.unit?" "+esc(x.unit):"")+'</td><td>'+new Date(x.created_at).toLocaleDateString("ru-RU")+'</td></tr>';
   });
   html+='</table>';
   box.innerHTML=html;
@@ -282,13 +280,11 @@ async function renderRank(ex){
 $("btnRec").addEventListener("click",async function(){
   var name=$("rName").value.trim(), val=parseFloat($("rValue").value), ex=$("rExercise").value;
   if(!name){ setMsg($("recMsg"),"Введи имя (ник).",false); return; }
-  if(!(val>=0) ){ setMsg($("recMsg"),"Введи результат числом.",false); return; }
+  if(!(val>0) ){ setMsg($("recMsg"),"Введи положительный результат.",false); return; }
   if(!isConfigured()){ setMsg($("recMsg"),"Рейтинг не подключён — нет ключей Supabase.",false); return; }
   if(!sb){ try{ sb=await loadSupabase(); }catch(e){ setMsg($("recMsg"),"Ошибка: "+e.message,false); return; } }
-  var sess=sb.auth.getSession();
-  var email=(sess&&sess.data&&sess.data.session)?sess.data.session.user.email:null;
   var unit=/кг/.test(ex)?"кг":"раз";
-  var r=await sb.from("records").insert([{name:name,email:null,user_email:email,exercise:ex,value:val,unit:unit}]);
+  var r=await sb.from("records").insert([{name:name,exercise:ex,value:val,unit:unit}]);
   if(r.error){ setMsg($("recMsg"),"Ошибка: "+r.error.message,false); return; }
   setMsg($("recMsg"),"Записано! Ты в рейтинге по «"+ex.split(" (")[0]+"».",true);
   $("rValue").value="";

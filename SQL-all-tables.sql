@@ -3,8 +3,8 @@
 --  ОДИН раз вставь и запусти — и оживут: Рейтинг (records),
 --  Чат (chat_rooms+chat_messages), Предложения (proposals),
 --  Ящик автора (author_box), Зал славы (hall_of_fame).
---  Аноним: читать/писать можно (это публичный сайт движения).
---  Удалять/править — только владелец pronator69@tutamail.com.
+--  Публичные таблицы доступны только для нужного сайту чтения/добавления.
+--  Предложения модерирует владелец через подтверждённую Supabase-сессию.
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS public.records (
@@ -48,8 +48,9 @@ CREATE TABLE IF NOT EXISTS public.hall_of_fame (
 );
 
 -- комнаты чата по умолчанию
-INSERT INTO public.chat_rooms (name) VALUES ('Общий зал'),('Тренировки'),('Сила хвата'),('Соревнования')
-  ON CONFLICT DO NOTHING;
+INSERT INTO public.chat_rooms (name)
+SELECT room_name FROM (VALUES ('Общий зал'),('Тренировки'),('Сила хвата'),('Соревнования')) AS rooms(room_name)
+WHERE NOT EXISTS (SELECT 1 FROM public.chat_rooms existing WHERE existing.name = room_name);
 
 ALTER TABLE public.records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.chat_rooms ENABLE ROW LEVEL SECURITY;
@@ -58,13 +59,76 @@ ALTER TABLE public.proposals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.author_box ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.hall_of_fame ENABLE ROW LEVEL SECURITY;
 
--- Всем (включая анонима) можно читать и писать — сайт публичный.
-CREATE POLICY "r_all" ON public.records FOR ALL TO anon,authenticated,public USING (true) WITH CHECK (true);
-CREATE POLICY "cr_all" ON public.chat_rooms FOR ALL TO anon,authenticated,public USING (true) WITH CHECK (true);
-CREATE POLICY "cm_all" ON public.chat_messages FOR ALL TO anon,authenticated,public USING (true) WITH CHECK (true);
-CREATE POLICY "p_all" ON public.proposals FOR ALL TO anon,authenticated,public USING (true) WITH CHECK (true);
-CREATE POLICY "ab_all" ON public.author_box FOR ALL TO anon,authenticated,public USING (true) WITH CHECK (true);
-CREATE POLICY "h_all" ON public.hall_of_fame FOR ALL TO anon,authenticated,public USING (true) WITH CHECK (true);
+-- Заменить любые старые политики: permissive-политики в Postgres объединяются через OR.
+DO $$
+DECLARE p record;
+BEGIN
+  FOR p IN
+    SELECT tablename, policyname FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = ANY (ARRAY['records','chat_rooms','chat_messages','proposals','author_box','hall_of_fame'])
+  LOOP
+    EXECUTE format('DROP POLICY %I ON public.%I', p.policyname, p.tablename);
+  END LOOP;
+END $$;
+
+REVOKE ALL ON public.records, public.chat_rooms, public.chat_messages,
+  public.proposals, public.author_box, public.hall_of_fame FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT (id, name, exercise, value, unit, created_at), INSERT (name, exercise, value, unit)
+  ON public.records TO anon, authenticated;
+GRANT USAGE ON SEQUENCE public.records_id_seq TO anon, authenticated;
+CREATE POLICY records_read ON public.records FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY records_submit ON public.records FOR INSERT TO anon, authenticated
+  WITH CHECK (
+    char_length(name) BETWEEN 1 AND 80
+    AND value > 0
+    AND value <= CASE WHEN unit = 'кг' THEN 2000 ELSE 100000 END
+    AND unit IN ('кг', 'раз')
+    AND exercise IN (
+      'Подтягивания (раз)', 'Отжимания (раз)', 'Становая тяга (кг)',
+      'Жим лёжа (кг)', 'Гиря — рывок (раз)', 'Приседания со штангой (кг)'
+    )
+  );
+
+GRANT SELECT ON public.chat_rooms TO anon, authenticated;
+CREATE POLICY chat_rooms_read ON public.chat_rooms FOR SELECT TO anon, authenticated USING (true);
+
+GRANT SELECT (id, room_id, user_name, body, created_at), INSERT (room_id, user_email, user_name, body)
+  ON public.chat_messages TO anon, authenticated;
+GRANT USAGE ON SEQUENCE public.chat_messages_id_seq TO anon, authenticated;
+CREATE POLICY chat_messages_read ON public.chat_messages FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY chat_messages_submit ON public.chat_messages FOR INSERT TO anon, authenticated WITH CHECK (true);
+
+GRANT SELECT (id, title, cat, body, name, status, created_at)
+  ON public.proposals TO anon, authenticated;
+GRANT INSERT (name, email, title, cat, body, status), UPDATE (status)
+  ON public.proposals TO authenticated;
+GRANT USAGE ON SEQUENCE public.proposals_id_seq TO authenticated;
+CREATE POLICY proposals_read ON public.proposals FOR SELECT TO anon, authenticated
+  USING (status = 'approved' OR lower(coalesce((SELECT auth.jwt() ->> 'email'), '')) = 'pronator69@tutamail.com');
+CREATE POLICY proposals_submit ON public.proposals FOR INSERT TO authenticated
+  WITH CHECK (
+    status = 'pending'
+    AND lower(coalesce(email, '')) = lower(coalesce((SELECT auth.jwt() ->> 'email'), ''))
+  );
+CREATE POLICY proposals_moderate ON public.proposals FOR UPDATE TO authenticated
+  USING (lower(coalesce((SELECT auth.jwt() ->> 'email'), '')) = 'pronator69@tutamail.com')
+  WITH CHECK (
+    lower(coalesce((SELECT auth.jwt() ->> 'email'), '')) = 'pronator69@tutamail.com'
+    AND status IN ('approved', 'rejected')
+  );
+
+GRANT SELECT (id, athlete, record, image_url, created_at), INSERT (athlete, record, image_url)
+  ON public.hall_of_fame TO anon, authenticated;
+GRANT DELETE ON public.hall_of_fame TO authenticated;
+GRANT USAGE ON SEQUENCE public.hall_of_fame_id_seq TO anon, authenticated;
+CREATE POLICY hall_read ON public.hall_of_fame FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY hall_submit ON public.hall_of_fame FOR INSERT TO anon, authenticated WITH CHECK (true);
+CREATE POLICY hall_owner_delete ON public.hall_of_fame FOR DELETE TO authenticated
+  USING (lower(coalesce((SELECT auth.jwt() ->> 'email'), '')) = 'pronator69@tutamail.com');
+
+-- author_box содержит личные сообщения; только серверная роль с service_role может читать их.
 
 -- Индексы скорости
 CREATE INDEX IF NOT EXISTS idx_records_ex ON public.records (exercise, value DESC);

@@ -23,6 +23,7 @@
             var err = new Error((j && j.error) || ('http ' + r.status));
             err.status = r.status;
             err.body = j;
+            err.code = j && j.code;
             throw err;
           }
           return j || {};
@@ -65,8 +66,8 @@
       return call('room_get', { email: email, key: key || accountSecret() });
     },
     /* Кабинет клиента: сохранить на сервер */
-    saveRoom: function (room, key) {
-      return call('room_save', { email: room.email, key: key || accountSecret(), room: room });
+    saveRoom: function (room, key, invite) {
+      return call('room_save', { email: room.email, key: key || accountSecret(), room: room, invite: invite || '' });
     },
     /* Вход в админку: email + пароль -> токен */
     login: function (email, pass) { return call('login', { email: email, pass: pass }); },
@@ -76,6 +77,7 @@
     adminInboxAns: function (token, id, ans) { return call('inbox_update', { id: id, ans: ans }, token); },
     adminInboxDel: function (token, id) { return call('inbox_del', { id: id }, token); },
     adminRoom: function (token, email, patch) { return call('room_admin', { email: email, patch: patch }, token); },
+    adminRoomInvite: function (token, email) { return call('room_invite', { email: email }, token); },
     adminRoomDel: function (token, email) { return call('room_del', { email: email }, token); }
   };
 })();
